@@ -1,0 +1,45 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Distribution / packaging
+build/
+dist/
+*.spec
+*.egg-info/
+
+# PyInstaller
+*.manifest
+
+# Runtime data
+*.log
+
+# Downloaded llama.cpp binaries (large, user-specific)
+llama.cpp/
+
+# Downloaded models (large, user-specific)
+models/
+
+# Config (user-specific)
+config.json
+
+# Tools (binary archives)
+tools/*.zip
