@@ -170,6 +170,21 @@ TRANSLATIONS = {
     "大小": "Taille",
     "共 0 个文件": "0 fichiers au total",
 
-    # ── Langue ──
+    # ── Préférences ──
+    "首选项": "Préférences",
     "语言:": "Langue :",
+    "语言": "Langue",
+    "语言将在重启后生效。": "Le changement de langue prendra effet après le redémarrage.",
+
+    # ── Auteur & Copyright ──
+    "作者信息": "Informations sur l'auteur",
+    "作者:": "Auteur :",
+    "授权信息": "Licence",
+    "MIT License": "Licence MIT",
+    "本软件基于 MIT 许可证开源，可自由使用、修改和分发。": "Ce logiciel est open source sous licence MIT, libre d'utilisation, de modification et de distribution.",
+    "版权信息": "Informations sur le copyright",
+    "Copyright © 2026 llama.cpp Control UI": "Copyright © 2026 llama.cpp Control UI",
+    "保留所有权利。": "Tous droits réservés.",
+    "llama.cpp Control UI": "llama.cpp Control UI",
+    "一个简单的 llama.cpp 服务器管理工具": "Un outil simple de gestion de serveur llama.cpp",
 }

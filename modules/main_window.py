@@ -660,19 +660,87 @@ class MainWindow(QMainWindow):
         sv.addLayout(h7)
         tabs.addTab(tsv, tr("Windows 服务"))
 
-        self.setCentralWidget(tabs)
-        self.statusBar().showMessage(tr("就绪"))
+        # ── Tab 6: 首选项 ────────────────────
+        tpref = QWidget()
+        pref_layout = QVBoxLayout(tpref)
+        pref_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+
         # 语言选择
+        lang_label = QLabel(tr("语言"))
+        lang_label.setStyleSheet("font-size: 14px; font-weight: bold;")
+        pref_layout.addWidget(lang_label)
+
+        lang_row = QHBoxLayout()
+        lang_row.addWidget(QLabel(tr("语言:") + " "))
         from modules.i18n import LANGUAGES, get_language
         self.lang_combo = QComboBox()
-        self.lang_combo.setMinimumWidth(120)
+        self.lang_combo.setMinimumWidth(150)
         for code, name in LANGUAGES.items():
             self.lang_combo.addItem(name, code)
         idx = self.lang_combo.findData(get_language())
         if idx >= 0:
             self.lang_combo.setCurrentIndex(idx)
         self.lang_combo.currentIndexChanged.connect(self._on_language_changed)
-        self.statusBar().addPermanentWidget(self.lang_combo)
+        lang_row.addWidget(self.lang_combo, 1)
+        pref_layout.addLayout(lang_row)
+
+        lang_hint = QLabel(tr("语言将在重启后生效。"))
+        lang_hint.setStyleSheet("color: #888; font-size: 12px;")
+        pref_layout.addWidget(lang_hint)
+
+        pref_layout.addSpacing(20)
+
+        # 作者信息
+        author_label = QLabel(tr("作者信息"))
+        author_label.setStyleSheet("font-size: 14px; font-weight: bold;")
+        pref_layout.addWidget(author_label)
+
+        author_name = QLabel(tr("作者:") + "  HouYu Li <karadog@gmail.com>")
+        author_name.setStyleSheet("font-size: 13px;")
+        pref_layout.addWidget(author_name)
+
+        pref_layout.addSpacing(20)
+
+        # 授权信息
+        license_label = QLabel(tr("授权信息"))
+        license_label.setStyleSheet("font-size: 14px; font-weight: bold;")
+        pref_layout.addWidget(license_label)
+
+        license_text = QLabel(tr("MIT License"))
+        license_text.setStyleSheet("font-size: 13px;")
+        pref_layout.addWidget(license_text)
+
+        license_desc = QLabel(tr("本软件基于 MIT 许可证开源，可自由使用、修改和分发。"))
+        license_desc.setStyleSheet("color: #666; font-size: 12px;")
+        license_desc.setWordWrap(True)
+        pref_layout.addWidget(license_desc)
+
+        pref_layout.addSpacing(20)
+
+        # 版权信息
+        copyright_label = QLabel(tr("版权信息"))
+        copyright_label.setStyleSheet("font-size: 14px; font-weight: bold;")
+        pref_layout.addWidget(copyright_label)
+
+        copyright_text = QLabel(tr("Copyright © 2026 llama.cpp Control UI"))
+        copyright_text.setStyleSheet("font-size: 13px;")
+        pref_layout.addWidget(copyright_text)
+
+        rights_text = QLabel(tr("保留所有权利。"))
+        rights_text.setStyleSheet("font-size: 13px;")
+        pref_layout.addWidget(rights_text)
+
+        pref_layout.addSpacing(20)
+
+        app_desc = QLabel(tr("一个简单的 llama.cpp 服务器管理工具"))
+        app_desc.setStyleSheet("color: #666; font-size: 12px;")
+        pref_layout.addWidget(app_desc)
+
+        pref_layout.addStretch(1)
+        tabs.addTab(tpref, tr("首选项"))
+
+        self.setCentralWidget(tabs)
+        self.statusBar().showMessage(tr("就绪"))
 
     def _show_idle_quote(self):
         """空闲时在状态标签显示随机文艺内容"""
