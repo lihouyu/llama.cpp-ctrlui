@@ -7,6 +7,7 @@ import urllib.request
 import urllib.error
 import zipfile
 from PyQt6.QtCore import QObject, pyqtSignal
+from modules.i18n import tr, tr_format
 
 
 NSSM_VERSION = "2.24"
@@ -104,21 +105,17 @@ class ServiceManager(QObject):
             os.path.dirname(os.path.abspath(__file__)), "..", "tools"
         )
         try:
-            self.log.emit("[NSSM] 未找到 NSSM，正在自动下载...")
+            self.log.emit(tr("[NSSM] 未找到 NSSM，正在自动下载..."))
             dest = download_nssm(tools_dir)
             self._nssm_path = dest
             self.log.emit(f"[NSSM] 下载完成: {dest}")
             return dest
         except urllib.error.HTTPError as e:
-            msg = (
-                f"NSSM 下载失败（HTTP {e.code}）。"
-                f"请手动下载 NSSM 放到 tools/nssm.exe，或稍后重试。\n"
-                f"下载页: https://nssm.cc/download"
-            )
+            msg = tr_format("NSSM 下载失败（HTTP {}）。\n请手动下载 NSSM 放到 tools/nssm.exe，或稍后重试。\n下载页: https://nssm.cc/download", e.code)
             self.error.emit(msg)
             return None
         except Exception as e:
-            self.error.emit(f"NSSM 准备失败: {e}")
+            self.error.emit(tr_format("NSSM 准备失败: {}", e))
             return None
 
     def _run_nssm(self, args: list, require_download=True) -> subprocess.CompletedProcess:
@@ -132,7 +129,7 @@ class ServiceManager(QObject):
 
     def install(self, service_name, llama_exe, llama_args, work_dir) -> bool:
         if not os.path.isfile(llama_exe):
-            self.error.emit(f"llama-server.exe 不存在：{llama_exe}")
+            self.error.emit(tr_format("llama-server.exe 不存在：{}", llama_exe))
             return False
 
         try:
@@ -140,7 +137,7 @@ class ServiceManager(QObject):
             ret = self._run_nssm(["install"] + cmd, require_download=True)
 
             if ret.returncode != 0:
-                self.error.emit(f"服务安装失败：{ret.stderr or ret.stdout}")
+                self.error.emit(tr_format("服务安装失败：{}", ret.stderr or ret.stdout))
                 return False
 
             self._run_nssm(["set", service_name, "AppDirectory", work_dir])
@@ -165,7 +162,7 @@ class ServiceManager(QObject):
         try:
             ret = self._run_nssm(["remove", service_name, "confirm"])
             if ret.returncode != 0:
-                self.error.emit(f"服务卸载失败：{ret.stderr or ret.stdout}")
+                self.error.emit(tr_format("服务卸载失败：{}", ret.stderr or ret.stdout))
                 return False
             self.log.emit(f"[NSSM] 服务卸载成功：{service_name}")
             self.removed.emit(service_name)
@@ -178,7 +175,7 @@ class ServiceManager(QObject):
         try:
             ret = self._run_nssm(["start", service_name])
             if ret.returncode != 0:
-                self.error.emit(f"服务启动失败：{ret.stderr or ret.stdout}")
+                self.error.emit(tr_format("服务启动失败：{}", ret.stderr or ret.stdout))
                 return False
             self.log.emit(f"[NSSM] 服务启动成功：{service_name}")
             self.started.emit(service_name)
@@ -191,7 +188,7 @@ class ServiceManager(QObject):
         try:
             ret = self._run_nssm(["stop", service_name])
             if ret.returncode != 0:
-                self.error.emit(f"服务停止失败：{ret.stderr or ret.stdout}")
+                self.error.emit(tr_format("服务停止失败：{}", ret.stderr or ret.stdout))
                 return False
             self.log.emit(f"[NSSM] 服务停止成功：{service_name}")
             self.stopped.emit(service_name)

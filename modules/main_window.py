@@ -27,6 +27,7 @@ from modules.model_downloader import DownloadWorker, search_modelscope, list_ggu
 from modules.server_manager import ServerManager, build_server_args
 from modules.service_manager import ServiceManager
 from modules.config_manager import ConfigManager
+from modules.i18n import tr, tr_format
 
 
 # ─────────────────────────────────────────────
@@ -231,15 +232,15 @@ class MainWindow(QMainWindow):
         tv = QWidget()
         vl = QVBoxLayout(tv)
         h1 = QHBoxLayout()
-        h1.addWidget(QLabel("安装目录:"))
+        h1.addWidget(QLabel(tr("安装目录:")))
         self.install_dir = QLineEdit()
         h1.addWidget(self.install_dir, 1)
-        b = QPushButton("浏览...")
+        b = QPushButton(tr("浏览..."))
         b.clicked.connect(lambda checked=False: self._browse("install_dir"))
         h1.addWidget(b)
         vl.addLayout(h1)
 
-        self.btn_fetch = QPushButton("刷新版本列表（GitHub Releases）")
+        self.btn_fetch = QPushButton(tr("刷新版本列表（GitHub Releases）"))
         self.btn_fetch.clicked.connect(self._fetch_versions)
         vl.addWidget(self.btn_fetch)
 
@@ -248,14 +249,14 @@ class MainWindow(QMainWindow):
         
         # 版本列表部分
         v_ver = QVBoxLayout()
-        v_ver.addWidget(QLabel("可用版本:"))
+        v_ver.addWidget(QLabel(tr("可用版本:")))
         self.ver_list = QListWidget()
         v_ver.addWidget(self.ver_list, 1)
         h_ver_asset.addLayout(v_ver, 1)
         
         # Assets列表部分
         v_asset = QVBoxLayout()
-        v_asset.addWidget(QLabel("该版本的 Assets（选择要下载的文件）:"))
+        v_asset.addWidget(QLabel(tr("该版本的 Assets（选择要下载的文件）:")))
         self.asset_list = QListWidget()
         v_asset.addWidget(self.asset_list, 1)
         h_ver_asset.addLayout(v_asset, 1)
@@ -266,20 +267,20 @@ class MainWindow(QMainWindow):
         self.release_notes = QTextBrowser()
         self.release_notes.setOpenExternalLinks(True)
         self.release_notes.setMaximumHeight(150)
-        self.release_notes.setPlaceholderText("选择版本后显示 Release Notes...")
-        vl.addWidget(QLabel("Release Notes:"))
+        self.release_notes.setPlaceholderText(tr("选择版本后显示 Release Notes..."))
+        vl.addWidget(QLabel(tr("Release Notes:")))
         vl.addWidget(self.release_notes)
 
-        vl.addWidget(QLabel("已安装:"))
+        vl.addWidget(QLabel(tr("已安装:")))
         self.local_ver = QComboBox()
         vl.addWidget(self.local_ver)
 
         h2 = QHBoxLayout()
-        b1 = QPushButton("下载选中资产")
+        b1 = QPushButton(tr("下载选中资产"))
         b1.clicked.connect(self._download_ver)
-        b2 = QPushButton("删除选中版本")
+        b2 = QPushButton(tr("删除选中版本"))
         b2.clicked.connect(self._delete_ver)
-        self.btn_cancel_ver_dl = QPushButton("取消下载")
+        self.btn_cancel_ver_dl = QPushButton(tr("取消下载"))
         self.btn_cancel_ver_dl.clicked.connect(self._cancel_ver_download)
         self.btn_cancel_ver_dl.setEnabled(False)
         h2.addWidget(b1)
@@ -287,36 +288,36 @@ class MainWindow(QMainWindow):
         h2.addWidget(self.btn_cancel_ver_dl)
         vl.addLayout(h2)
 
-        tabs.addTab(tv, "llama.cpp 版本")
+        tabs.addTab(tv, tr("llama.cpp 版本"))
 
         # ── Tab 2: 模型管理 ────────────────────
         tm = QWidget()
         ml = QVBoxLayout(tm)
         h3 = QHBoxLayout()
-        h3.addWidget(QLabel("模型目录:"))
+        h3.addWidget(QLabel(tr("模型目录:")))
         self.model_dir = QLineEdit()
         h3.addWidget(self.model_dir, 1)
-        b3 = QPushButton("浏览...")
+        b3 = QPushButton(tr("浏览..."))
         b3.clicked.connect(lambda checked=False: self._browse("model_dir"))
         h3.addWidget(b3)
         ml.addLayout(h3)
 
         h4 = QHBoxLayout()
-        h4.addWidget(QLabel("ModelScope 搜索:"))
+        h4.addWidget(QLabel(tr("ModelScope 搜索:")))
         self.search_kw = QLineEdit()
-        self.search_kw.setPlaceholderText("关键词, 如 Qwen3 GGUF")
+        self.search_kw.setPlaceholderText(tr("关键词, 如 Qwen3 GGUF"))
         h4.addWidget(self.search_kw, 1)
-        h4.addWidget(QLabel("排序:"))
+        h4.addWidget(QLabel(tr("排序:")))
         self.sort_combo = QComboBox()
-        self.sort_combo.addItems(["模型ID", "下载量"])
-        self.sort_combo.setCurrentText("下载量")
+        self.sort_combo.addItems([tr("模型ID"), tr("下载量")])
+        self.sort_combo.setCurrentText(tr("下载量"))
         h4.addWidget(self.sort_combo)
-        h4.addWidget(QLabel("顺序:"))
+        h4.addWidget(QLabel(tr("顺序:")))
         self.order_combo = QComboBox()
-        self.order_combo.addItems(["升序", "降序"])
-        self.order_combo.setCurrentText("降序")
+        self.order_combo.addItems([tr("升序"), tr("降序")])
+        self.order_combo.setCurrentText(tr("降序"))
         h4.addWidget(self.order_combo)
-        b4 = QPushButton("搜索")
+        b4 = QPushButton(tr("搜索"))
         b4.clicked.connect(self._search_models)
         h4.addWidget(b4)
         ml.addLayout(h4)
@@ -326,10 +327,10 @@ class MainWindow(QMainWindow):
         
         # 模型列表部分 - 使用表格
         v_model = QVBoxLayout()
-        v_model.addWidget(QLabel("搜索结果 (GGUF模型):"))
+        v_model.addWidget(QLabel(tr("搜索结果 (GGUF模型):")))
         self.model_table = QTableWidget()
         self.model_table.setColumnCount(2)
-        self.model_table.setHorizontalHeaderLabels(["模型ID", "下载量"])
+        self.model_table.setHorizontalHeaderLabels([tr("模型ID"), tr("下载量")])
         self.model_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.model_table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.model_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -348,10 +349,10 @@ class MainWindow(QMainWindow):
         
         # GGUF文件列表部分 - 使用表格
         v_gguf = QVBoxLayout()
-        v_gguf.addWidget(QLabel("GGUF 文件 (选择要下载的):"))
+        v_gguf.addWidget(QLabel(tr("GGUF 文件 (选择要下载的):")))
         self.gguf_table = QTableWidget()
         self.gguf_table.setColumnCount(2)
-        self.gguf_table.setHorizontalHeaderLabels(["文件名", "大小"])
+        self.gguf_table.setHorizontalHeaderLabels([tr("文件名"), tr("大小")])
         self.gguf_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.gguf_table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.gguf_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -395,30 +396,30 @@ class MainWindow(QMainWindow):
         
         ml.addLayout(h_model_gguf, 2)
 
-        self.btn_dl_model = QPushButton("下载选中的GGUF文件")
+        self.btn_dl_model = QPushButton(tr("下载选中的GGUF文件"))
         self.btn_dl_model.clicked.connect(self._dl_model)
         ml.addWidget(self.btn_dl_model)
 
         # 模型下载取消按钮
-        self.btn_cancel_dl = QPushButton("取消下载")
+        self.btn_cancel_dl = QPushButton(tr("取消下载"))
         self.btn_cancel_dl.clicked.connect(self._cancel_model_download)
         self.btn_cancel_dl.setEnabled(False)
         ml.addWidget(self.btn_cancel_dl)
 
-        ml.addWidget(QLabel("本地 GGUF:"))
+        ml.addWidget(QLabel(tr("本地 GGUF:")))
         h_local = QHBoxLayout()
         self.local_model = QComboBox()
         self.local_model.currentIndexChanged.connect(self._on_local_model_changed)
         h_local.addWidget(self.local_model, 1)
-        b5 = QPushButton("刷新")
+        b5 = QPushButton(tr("刷新"))
         b5.clicked.connect(self._refresh_local_models)
         h_local.addWidget(b5)
-        self.btn_del_model = QPushButton("删除")
+        self.btn_del_model = QPushButton(tr("删除"))
         self.btn_del_model.clicked.connect(self._delete_local_model)
         self.btn_del_model.setEnabled(False)
         h_local.addWidget(self.btn_del_model)
         ml.addLayout(h_local)
-        tabs.addTab(tm, "模型管理")
+        tabs.addTab(tm, tr("模型管理"))
 
         # ── Tab 3: 服务器设置 ──────────────────
         ts = QWidget()
@@ -430,14 +431,14 @@ class MainWindow(QMainWindow):
         # 版本选择
         self.exe_ver = QComboBox()
         self.exe_ver.currentIndexChanged.connect(self._on_exe_ver_changed)
-        sl.addRow("llama.cpp 版本:", self.exe_ver)
+        sl.addRow(tr("llama.cpp 版本:"), self.exe_ver)
         # 模型文件
         self.srv_model = QComboBox()
         self.srv_model.currentIndexChanged.connect(self._on_srv_model_changed)
-        sl.addRow("模型文件:", self.srv_model)
+        sl.addRow(tr("模型文件:"), self.srv_model)
         # mmproj
         self.srv_mmproj = QComboBox()
-        self.srv_mmproj.addItem("(无)")
+        self.srv_mmproj.addItem(tr("(无)"))
         self.srv_mmproj.currentIndexChanged.connect(self._on_mmproj_changed)
         self.mmproj_offload = QCheckBox("offload")
         self.mmproj_offload.setChecked(True)
@@ -445,16 +446,16 @@ class MainWindow(QMainWindow):
         mmproj_row = QHBoxLayout()
         mmproj_row.addWidget(self.srv_mmproj, 1)
         mmproj_row.addWidget(self.mmproj_offload)
-        sl.addRow("mmproj:", mmproj_row)
+        sl.addRow(tr("mmproj:"), mmproj_row)
 
         self.host = QComboBox()
-        self.host.addItem("仅本地 (127.0.0.1)", "127.0.0.1")
-        self.host.addItem("任意网络 (0.0.0.0)", "0.0.0.0")
-        sl.addRow("绑定地址 (--host):", self.host)
+        self.host.addItem(tr("仅本地 (127.0.0.1)"), "127.0.0.1")
+        self.host.addItem(tr("任意网络 (0.0.0.0)"), "0.0.0.0")
+        sl.addRow(tr("绑定地址 (--host):"), self.host)
         self.port = QSpinBox()
         self.port.setRange(1024, 65535)
         self.port.setValue(8080)
-        sl.addRow("端口 (--port):", self.port)
+        sl.addRow(tr("端口 (--port):"), self.port)
         self.ctx = QSlider(Qt.Orientation.Horizontal)
         self.ctx.setRange(2, 128)  # 实际值 = slider * 1024，最小 2048
         self.ctx.setValue(2)  # 2048
@@ -468,7 +469,7 @@ class MainWindow(QMainWindow):
         ctx_row = QHBoxLayout()
         ctx_row.addWidget(self.ctx, 1)
         ctx_row.addWidget(self.ctx_label)
-        sl.addRow("上下文长度 (-c):", ctx_row)
+        sl.addRow(tr("上下文长度 (-c):"), ctx_row)
         self.ngl_all = QCheckBox("All")
         self.ngl_all.setChecked(True)
         self.ngl = QSlider(Qt.Orientation.Horizontal)
@@ -483,46 +484,46 @@ class MainWindow(QMainWindow):
         ngl_row.addWidget(self.ngl_all)
         ngl_row.addWidget(self.ngl, 1)
         ngl_row.addWidget(self.ngl_label)
-        sl.addRow("GPU 层数 (-ngl):", ngl_row)
+        sl.addRow(tr("GPU 层数 (-ngl):"), ngl_row)
         # Flash Attention
-        self.flash_attn = QCheckBox("启用")
+        self.flash_attn = QCheckBox(tr("启用"))
         self.flash_attn.setChecked(True)
         self.flash_attn.toggled.connect(self._on_flash_attn_toggled)
-        sl.addRow("Flash Attention (--flash-attn):", self.flash_attn)
+        sl.addRow(tr("Flash Attention (--flash-attn):"), self.flash_attn)
         # K 缓存量化
-        self.cache_k_enable = QCheckBox("K 缓存量化")
+        self.cache_k_enable = QCheckBox(tr("K 缓存量化"))
         self.cache_k_type = QComboBox()
         self.cache_k_type.setEnabled(False)
         self.cache_k_enable.toggled.connect(lambda c: self.cache_k_type.setEnabled(c))
         cache_k_row = QHBoxLayout()
         cache_k_row.addWidget(self.cache_k_enable)
         cache_k_row.addWidget(self.cache_k_type, 1)
-        sl.addRow("K 缓存 (--cache-type-k):", cache_k_row)
+        sl.addRow(tr("K 缓存 (--cache-type-k):"), cache_k_row)
         # V 缓存量化
-        self.cache_v_enable = QCheckBox("V 缓存量化")
+        self.cache_v_enable = QCheckBox(tr("V 缓存量化"))
         self.cache_v_type = QComboBox()
         self.cache_v_type.setEnabled(False)
         self.cache_v_enable.toggled.connect(lambda c: self.cache_v_type.setEnabled(c))
         cache_v_row = QHBoxLayout()
         cache_v_row.addWidget(self.cache_v_enable)
         cache_v_row.addWidget(self.cache_v_type, 1)
-        sl.addRow("V 缓存 (--cache-type-v):", cache_v_row)
+        sl.addRow(tr("V 缓存 (--cache-type-v):"), cache_v_row)
         # mmap
-        self.mmap = QCheckBox("启用")
+        self.mmap = QCheckBox(tr("启用"))
         self.mmap.setChecked(True)
-        sl.addRow("Mem. Map (--mmap):", self.mmap)
+        sl.addRow(tr("Mem. Map (--mmap):"), self.mmap)
         # Reasoning
         self.reasoning = QComboBox()
         self.reasoning.addItem("auto", "auto")
         self.reasoning.addItem("on", "on")
         self.reasoning.addItem("off", "off")
-        sl.addRow("Reasoning (--reasoning):", self.reasoning)
-        srv_tabs.addTab(bp, "基本参数")
+        sl.addRow(tr("Reasoning (--reasoning):"), self.reasoning)
+        srv_tabs.addTab(bp, tr("基本参数"))
         # ── 子页2: Spec 参数 ──
         sp = QWidget()
         sp_l = QFormLayout(sp)
         # Spec 总开关
-        self.spec_enable = QCheckBox("启用 Speculative Decoding")
+        self.spec_enable = QCheckBox(tr("启用 Speculative Decoding"))
         self.spec_enable.setChecked(False)
         sp_l.addRow(self.spec_enable)
         # Spec 类型
@@ -536,11 +537,11 @@ class MainWindow(QMainWindow):
         self.spec_type.addItem("ngram-map-k4v")
         self.spec_type.addItem("ngram-mod")
         self.spec_type.addItem("ngram-cache")
-        sp_l.addRow("Spec 类型 (--spec-type):", self.spec_type)
+        sp_l.addRow(tr("Spec 类型 (--spec-type):"), self.spec_type)
         # Draft 模型（与基本设置模型列表一致的下拉框）
         self.spec_draft_model = QComboBox()
         self.spec_draft_model.currentIndexChanged.connect(self._on_spec_draft_model_changed)
-        sp_l.addRow("Draft 模型 (--spec-draft-model):", self.spec_draft_model)
+        sp_l.addRow(tr("Draft 模型 (--spec-draft-model):"), self.spec_draft_model)
         # Draft GPU 层数（滑块 + All，与基本设置一致）
         self.spec_draft_ngl_all = QCheckBox("All")
         self.spec_draft_ngl_all.setChecked(True)
@@ -556,36 +557,36 @@ class MainWindow(QMainWindow):
         spec_ngl_row.addWidget(self.spec_draft_ngl_all)
         spec_ngl_row.addWidget(self.spec_draft_ngl, 1)
         spec_ngl_row.addWidget(self.spec_draft_ngl_label)
-        sp_l.addRow("Draft GPU 层数 (--spec-draft-ngl):", spec_ngl_row)
+        sp_l.addRow(tr("Draft GPU 层数 (--spec-draft-ngl):"), spec_ngl_row)
         # Draft 最大 token 数
         self.spec_draft_n_max = QSpinBox()
         self.spec_draft_n_max.setRange(1, 256)
         self.spec_draft_n_max.setValue(3)
-        sp_l.addRow("Draft 最大数 (--spec-draft-n-max):", self.spec_draft_n_max)
+        sp_l.addRow(tr("Draft 最大数 (--spec-draft-n-max):"), self.spec_draft_n_max)
         # Draft 最小 token 数
         self.spec_draft_n_min = QSpinBox()
         self.spec_draft_n_min.setRange(0, 256)
         self.spec_draft_n_min.setValue(0)
-        sp_l.addRow("Draft 最小数 (--spec-draft-n-min):", self.spec_draft_n_min)
+        sp_l.addRow(tr("Draft 最小数 (--spec-draft-n-min):"), self.spec_draft_n_min)
         # Draft K 缓存量化
-        self.spec_draft_cache_k_enable = QCheckBox("K 缓存量化")
+        self.spec_draft_cache_k_enable = QCheckBox(tr("K 缓存量化"))
         self.spec_draft_cache_k_type = QComboBox()
         self.spec_draft_cache_k_type.setEnabled(False)
         self.spec_draft_cache_k_enable.toggled.connect(lambda c: self.spec_draft_cache_k_type.setEnabled(c))
         spec_cache_k_row = QHBoxLayout()
         spec_cache_k_row.addWidget(self.spec_draft_cache_k_enable)
         spec_cache_k_row.addWidget(self.spec_draft_cache_k_type, 1)
-        sp_l.addRow("Draft K 缓存 (--spec-draft-type-k):", spec_cache_k_row)
+        sp_l.addRow(tr("Draft K 缓存 (--spec-draft-type-k):"), spec_cache_k_row)
         # Draft V 缓存量化
-        self.spec_draft_cache_v_enable = QCheckBox("V 缓存量化")
+        self.spec_draft_cache_v_enable = QCheckBox(tr("V 缓存量化"))
         self.spec_draft_cache_v_type = QComboBox()
         self.spec_draft_cache_v_type.setEnabled(False)
         self.spec_draft_cache_v_enable.toggled.connect(lambda c: self.spec_draft_cache_v_type.setEnabled(c))
         spec_cache_v_row = QHBoxLayout()
         spec_cache_v_row.addWidget(self.spec_draft_cache_v_enable)
         spec_cache_v_row.addWidget(self.spec_draft_cache_v_type, 1)
-        sp_l.addRow("Draft V 缓存 (--spec-draft-type-v):", spec_cache_v_row)
-        srv_tabs.addTab(sp, "Spec 参数")
+        sp_l.addRow(tr("Draft V 缓存 (--spec-draft-type-v):"), spec_cache_v_row)
+        srv_tabs.addTab(sp, tr("Spec 参数"))
         # Spec 总开关控制所有子控件启用/禁用
         self.spec_enable.toggled.connect(self._on_spec_enable_toggled)
         # 初始禁用所有 Spec 子控件
@@ -597,70 +598,81 @@ class MainWindow(QMainWindow):
             w.setEnabled(False)
         # 额外参数和命令预览（不属于子页面）
         self.extra = QLineEdit()
-        self.extra.setPlaceholderText("其他参数")
+        self.extra.setPlaceholderText(tr("其他参数"))
         ts_layout.addWidget(srv_tabs)
         ef = QFormLayout()
-        ef.addRow("额外参数:", self.extra)
+        ef.addRow(tr("额外参数:"), self.extra)
         # 命令预览
         self.cmd_preview = QPlainTextEdit()
         self.cmd_preview.setReadOnly(True)
         self.cmd_preview.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
-        ef.addRow("运行命令:", self.cmd_preview)
+        ef.addRow(tr("运行命令:"), self.cmd_preview)
         ts_layout.addLayout(ef)
-        tabs.addTab(ts, "服务器设置")
+        tabs.addTab(ts, tr("服务器设置"))
 
         # ── Tab 4: 运行控制 ────────────────────
         tc = QWidget()
         cl = QVBoxLayout(tc)
         h5 = QHBoxLayout()
-        self.btn_start = QPushButton("启动服务器")
+        self.btn_start = QPushButton(tr("启动服务器"))
         self.btn_start.clicked.connect(self._start_server)
-        self.btn_stop = QPushButton("停止服务器")
+        self.btn_stop = QPushButton(tr("停止服务器"))
         self.btn_stop.clicked.connect(self._stop_server)
         self.btn_stop.setEnabled(False)
         h5.addWidget(self.btn_start)
         h5.addWidget(self.btn_stop)
         cl.addLayout(h5)
 
-        self.srv_status = QLabel("状态: 未运行")
+        self.srv_status = QLabel(tr("状态: 未运行"))
         cl.addWidget(self.srv_status)
-        cl.addWidget(QLabel("输出日志:"))
+        cl.addWidget(QLabel(tr("输出日志:")))
         self.log_view = QPlainTextEdit()
         self.log_view.setReadOnly(True)
         self.log_view.setMaximumBlockCount(5000)
         cl.addWidget(self.log_view, 1)
-        tabs.addTab(tc, "运行控制")
+        tabs.addTab(tc, tr("运行控制"))
 
         # ── Tab 5: Windows 服务 ────────────────
         tsv = QWidget()
         sv = QVBoxLayout(tsv)
         h6 = QHBoxLayout()
-        h6.addWidget(QLabel("服务名称:"))
+        h6.addWidget(QLabel(tr("服务名称:")))
         self.svc_name = QLineEdit("llama-cpp-server")
         h6.addWidget(self.svc_name, 1)
         sv.addLayout(h6)
 
-        self.svc_status = QLabel("状态: 未知")
+        self.svc_status = QLabel(tr("状态: 未知"))
         sv.addWidget(self.svc_status)
 
         h7 = QHBoxLayout()
-        b_ins = QPushButton("安装服务")
+        b_ins = QPushButton(tr("安装服务"))
         b_ins.clicked.connect(self._svc_install)
-        b_un = QPushButton("卸载服务")
+        b_un = QPushButton(tr("卸载服务"))
         b_un.clicked.connect(self._svc_uninstall)
-        b_str = QPushButton("启动服务")
+        b_str = QPushButton(tr("启动服务"))
         b_str.clicked.connect(self._svc_start)
-        b_stp = QPushButton("停止服务")
+        b_stp = QPushButton(tr("停止服务"))
         b_stp.clicked.connect(self._svc_stop)
         h7.addWidget(b_ins)
         h7.addWidget(b_un)
         h7.addWidget(b_str)
         h7.addWidget(b_stp)
         sv.addLayout(h7)
-        tabs.addTab(tsv, "Windows 服务")
+        tabs.addTab(tsv, tr("Windows 服务"))
 
         self.setCentralWidget(tabs)
-        self.statusBar().showMessage("就绪")
+        self.statusBar().showMessage(tr("就绪"))
+        # 语言选择
+        from modules.i18n import LANGUAGES, get_language
+        self.lang_combo = QComboBox()
+        self.lang_combo.setMinimumWidth(120)
+        for code, name in LANGUAGES.items():
+            self.lang_combo.addItem(name, code)
+        idx = self.lang_combo.findData(get_language())
+        if idx >= 0:
+            self.lang_combo.setCurrentIndex(idx)
+        self.lang_combo.currentIndexChanged.connect(self._on_language_changed)
+        self.statusBar().addPermanentWidget(self.lang_combo)
 
     def _show_idle_quote(self):
         """空闲时在状态标签显示随机文艺内容"""
@@ -674,6 +686,15 @@ class MainWindow(QMainWindow):
         if self.gguf_table.rowCount() == 0:
             quote = random.choice(self._idle_quotes)
             self.gguf_status.setText(quote)
+
+    def _on_language_changed(self, index):
+        from modules.i18n import set_language
+        lang_code = self.lang_combo.currentData()
+        if lang_code:
+            set_language(lang_code)
+            self.cfg.set("language", lang_code)
+            self.cfg.save()
+            QMessageBox.information(self, tr("提示"), tr("语言将在重启后生效。"))
 
     # ═══════════ 信号连接 ═══════════
 
@@ -798,7 +819,7 @@ class MainWindow(QMainWindow):
         self.cfg.set("model_dir", self.model_dir.text())
         # 保存模型完整路径
         model_text = self.srv_model.currentText()
-        if model_text and model_text != "(未选择)":
+        if model_text and model_text != tr("(未选择)"):
             d = self.model_dir.text()
             last_model = os.path.join(d, model_text.replace("/", os.sep)).replace("\\", "/") if d else model_text
         else:
@@ -823,7 +844,7 @@ class MainWindow(QMainWindow):
         self.cfg.set("server.spec.type", self.spec_type.currentText())
         # Draft 模型保存完整路径
         draft_model_text = self.spec_draft_model.currentText()
-        if draft_model_text and draft_model_text != "(未选择)":
+        if draft_model_text and draft_model_text != tr("(未选择)"):
             d = self.model_dir.text()
             draft_model = os.path.join(d, draft_model_text.replace("/", os.sep)).replace("\\", "/") if d else draft_model_text
         else:
@@ -851,7 +872,7 @@ class MainWindow(QMainWindow):
         vers = get_local_versions(d) if d else []
         cur = self.local_ver.currentText()
         self.local_ver.clear()
-        self.local_ver.addItem("(未选择)")
+        self.local_ver.addItem(tr("(未选择)"))
         for v in vers:
             self.local_ver.addItem(v)
         if cur and self.local_ver.findText(cur) >= 0:
@@ -864,11 +885,11 @@ class MainWindow(QMainWindow):
         cur_srv = self.srv_model.currentText()
         cur_draft = self.spec_draft_model.currentText()
         self.local_model.clear()
-        self.local_model.addItem("(未选择)")
+        self.local_model.addItem(tr("(未选择)"))
         self.srv_model.clear()
-        self.srv_model.addItem("(未选择)")
+        self.srv_model.addItem(tr("(未选择)"))
         self.spec_draft_model.clear()
-        self.spec_draft_model.addItem("(未选择)")
+        self.spec_draft_model.addItem(tr("(未选择)"))
         if d and os.path.isdir(d):
             # 递归查找所有子目录中的 .gguf 文件
             gguf_files = []
@@ -908,10 +929,10 @@ class MainWindow(QMainWindow):
     def _on_srv_model_changed(self, index):
         """当服务器模型选择变化时，检查同目录下是否有 mmproj 文件，并更新上下文长度和GPU层数"""
         self.srv_mmproj.clear()
-        self.srv_mmproj.addItem("(无)")
+        self.srv_mmproj.addItem(tr("(无)"))
         self.mmproj_offload.setEnabled(False)
         text = self.srv_model.currentText()
-        if not text or text == "(未选择)":
+        if not text or text == tr("(未选择)"):
             self.ctx.setMaximum(128)
             self.ctx_label.setText(f"{self.ctx.value() * 1024} / {self.ctx.maximum() * 1024}")
             self.ngl.setMaximum(128)
@@ -972,7 +993,7 @@ class MainWindow(QMainWindow):
 
     def _on_spec_draft_model_changed(self, index):
         """Draft 模型选择变化时控制 Draft GPU 层数启用状态"""
-        has_draft = self.spec_draft_model.currentText() not in ("", "(未选择)")
+        has_draft = self.spec_draft_model.currentText() not in ("", tr("(未选择)"))
         self.spec_draft_ngl_all.setEnabled(has_draft and self.spec_enable.isChecked())
         self.spec_draft_ngl.setEnabled(has_draft and self.spec_enable.isChecked() and not self.spec_draft_ngl_all.isChecked())
         self._update_cmd_preview()
@@ -1016,22 +1037,22 @@ class MainWindow(QMainWindow):
 
     def _on_local_model_changed(self, index):
         text = self.local_model.currentText()
-        self.btn_del_model.setEnabled(bool(text and text != "(未选择)"))
+        self.btn_del_model.setEnabled(bool(text and text != tr("(未选择)")))
 
     def _delete_local_model(self):
         text = self.local_model.currentText()
-        if not text or text == "(未选择)":
+        if not text or text == tr("(未选择)"):
             return
         d = self.model_dir.text()
         if not d:
             return
         full_path = os.path.join(d, text.replace("/", os.sep))
         if not os.path.isfile(full_path):
-            QMessageBox.warning(self, "删除失败", f"文件不存在:\n{full_path}")
+            QMessageBox.warning(self, tr("删除失败"), tr_format("文件不存在:\n{}", full_path))
             return
         reply = QMessageBox.question(
-            self, "确认删除",
-            f"确定要删除以下文件吗？\n\n{text}\n\n此操作不可恢复。",
+            self, tr("确认删除"),
+            f"{tr('确定要删除以下文件吗？')}\n\n{text}\n\n{tr('此操作不可恢复。')}",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
         )
@@ -1118,17 +1139,18 @@ class MainWindow(QMainWindow):
             return
         st = self.service_mgr.status(name)
         mp = {
-            "SERVICE_RUNNING": "运行中",
-            "SERVICE_STOPPED": "已停止",
-            "NOT_INSTALLED":   "未安装",
-            "NSSM_NOT_FOUND":  "NSSM 未下载（点击「安装服务」自动下载）",
+            "SERVICE_RUNNING": tr("运行中"),
+            "SERVICE_STOPPED": tr("已停止"),
+            "NOT_INSTALLED":   tr("未安装"),
+            "NSSM_NOT_FOUND":  tr("NSSM 未下载（点击「安装服务」自动下载）"),
         }
-        self.svc_status.setText("状态: " + mp.get(st, st))
+        status_prefix = tr("状态: 未知").rsplit(":", 1)[0] + ": "
+        self.svc_status.setText(status_prefix + mp.get(st, st))
 
     # ═══════════ 事件处理 ═══════════
 
     def _browse(self, field):
-        d = QFileDialog.getExistingDirectory(self, "选择目录")
+        d = QFileDialog.getExistingDirectory(self, tr("选择目录"))
         if d:
             if field == "install_dir":
                 self.install_dir.setText(d)
@@ -1142,7 +1164,7 @@ class MainWindow(QMainWindow):
 
     def _fetch_versions(self):
         self.ver_list.clear()
-        self.ver_list.addItem("正在获取...")
+        self.ver_list.addItem(tr("正在获取..."))
         w = VersionFetchWorker()
         w.signals.finished.connect(self._on_versions_ready)
         w.signals.error.connect(self._on_version_error)
@@ -1156,7 +1178,7 @@ class MainWindow(QMainWindow):
             pre = "[Pre]" if r.get("prerelease") else ""
             assets = r.get("assets", [])
             cnt = len(assets)
-            label = f"{pre} {tag}  ({cnt} 个资产)"
+            label = f"{pre} {tag}  ({cnt}{tr(' 个资产')})"
             item = QListWidgetItem(label)
             item.setData(Qt.ItemDataRole.UserRole, r)
             self.ver_list.addItem(item)
@@ -1164,7 +1186,7 @@ class MainWindow(QMainWindow):
     def _on_version_error(self, msg):
         self.ver_list.clear()
         self.asset_list.clear()
-        self.ver_list.addItem("错误: " + msg)
+        self.ver_list.addItem(tr("错误: ") + msg)
 
     def _on_version_selected(self):
         """当用户选择版本时，列出该版本的所有 assets"""
@@ -1207,13 +1229,13 @@ class MainWindow(QMainWindow):
         # 获取选中的 asset
         a_sel = self.asset_list.currentItem()
         if not a_sel:
-            QMessageBox.warning(self, "提示", "请先在 Asset 列表中选择要下载的文件")
+            QMessageBox.warning(self, tr("提示"), tr("请先在 Asset 列表中选择要下载的文件"))
             return
         asset = a_sel.data(Qt.ItemDataRole.UserRole)
         tag = self._selected_version_tag()
         inst = self.install_dir.text()
         if not inst:
-            QMessageBox.warning(self, "提示", "请先设置安装目录")
+            QMessageBox.warning(self, tr("提示"), tr("请先设置安装目录"))
             return
 
         url = asset["url"]
@@ -1221,7 +1243,7 @@ class MainWindow(QMainWindow):
         target = os.path.join(inst, f"{tag}_{fn}")
 
         self.btn_cancel_ver_dl.setEnabled(True)
-        self.statusBar().showMessage(f"正在下载 {fn} ...")
+        self.statusBar().showMessage(tr_format("正在下载 {} ...", fn))
         self._log(f"[下载] 开始下载 {fn} ...")
         self._dl_thread = ReleaseDownloader(url, target)
         self._dl_thread.progress.connect(self._on_ver_download_progress)
@@ -1234,7 +1256,7 @@ class MainWindow(QMainWindow):
         if hasattr(self, '_dl_thread') and self._dl_thread and self._dl_thread.isRunning():
             self._dl_thread.cancel()
             self.btn_cancel_ver_dl.setEnabled(False)
-            self.statusBar().showMessage("下载已取消", 3000)
+            self.statusBar().showMessage(tr("下载已取消"), 3000)
             self._log("[下载] 用户取消下载")
 
     def _on_ver_download_progress(self, cur, tot):
@@ -1244,16 +1266,16 @@ class MainWindow(QMainWindow):
             pct = int(cur * 100 / tot)
             mb_cur = cur / (1024 * 1024)
             mb_tot = tot / (1024 * 1024)
-            self.statusBar().showMessage(f"下载中 {pct}% ({mb_cur:.1f}/{mb_tot:.1f} MB)")
+            self.statusBar().showMessage(tr_format("下载中 {}%", f"{pct}% ({mb_cur:.1f}/{mb_tot:.1f} MB)"))
 
     def _on_ver_download_error(self, e):
         self.btn_cancel_ver_dl.setEnabled(False)
-        self.statusBar().showMessage("下载失败")
+        self.statusBar().showMessage(tr("下载失败"))
         self._log_error(f"[下载失败] {e}")
 
     def _on_ver_download_cancelled(self):
         self.btn_cancel_ver_dl.setEnabled(False)
-        self.statusBar().showMessage("下载已取消", 3000)
+        self.statusBar().showMessage(tr("下载已取消"), 3000)
         self._log("[下载] 已取消")
 
     def _selected_version_tag(self) -> str:
@@ -1265,7 +1287,7 @@ class MainWindow(QMainWindow):
 
     def _on_release_downloaded(self, zip_path):
         self.btn_cancel_ver_dl.setEnabled(False)
-        self.statusBar().showMessage("下载完成，正在解压...")
+        self.statusBar().showMessage(tr("下载完成，正在解压..."))
         tag = None
         sel = self.ver_list.currentItem()
         if sel:
@@ -1286,7 +1308,7 @@ class MainWindow(QMainWindow):
         with zipfile.ZipFile(zip_path, "r") as zf:
             zf.extractall(ver_dir)
         self._log(f"[完成] 解压到 {ver_dir}")
-        self.statusBar().showMessage(f"下载解压完成: {tag}", 5000)
+        self.statusBar().showMessage(f"{tr('下载解压完成')}: {tag}", 5000)
         # 删除 zip：Windows 下可能被占用，重试几次
         self._safe_remove(zip_path, max_retries=5, delay=0.5)
         self._refresh_local_versions()
@@ -1306,12 +1328,12 @@ class MainWindow(QMainWindow):
     def _delete_ver(self):
         ver = self.local_ver.currentText()
         d = self.install_dir.text()
-        if not ver or ver == "(未选择)" or not d:
-            QMessageBox.warning(self, "提示", "请选择要删除的版本")
+        if not ver or ver == tr("(未选择)") or not d:
+            QMessageBox.warning(self, tr("提示"), tr("请选择要删除的版本"))
             return
         vdir = os.path.join(d, ver)
         reply = QMessageBox.question(
-            self, "确认", f"确认删除 {vdir} ?",
+            self, tr("确认"), f"{tr('确认删除')} {vdir}?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
         )
         if reply == QMessageBox.StandardButton.Yes:
@@ -1327,9 +1349,9 @@ class MainWindow(QMainWindow):
             return
         # 获取排序选项
         sort_text = self.sort_combo.currentText()
-        sort_by = "downloads" if sort_text == "下载量" else "id"
+        sort_by = "downloads" if sort_text == tr("下载量") else "id"
         order_text = self.order_combo.currentText()
-        order = "desc" if order_text == "降序" else "asc"
+        order = "desc" if order_text == tr("降序") else "asc"
         
         self.model_table.setRowCount(0)
         self.gguf_table.setRowCount(0)
@@ -1339,7 +1361,7 @@ class MainWindow(QMainWindow):
         self.model_has_more = True
         self.model_sort_by = sort_by
         self.model_sort_order = order
-        self.model_search_status.setText("搜索中...")
+        self.model_search_status.setText(tr("搜索中..."))
         
         w = ModelSearchWorker(kw, self.model_current_page, sort_by, order, page_size=20)
         w.signals.finished.connect(self._update_model_table)
@@ -1358,7 +1380,7 @@ class MainWindow(QMainWindow):
             return
         self.model_current_page += 1
         self.model_is_loading = True
-        self.model_search_status.setText("加载中...")
+        self.model_search_status.setText(tr("加载中..."))
         
         w = ModelSearchWorker(self.model_search_keyword, self.model_current_page, self.model_sort_by, self.model_sort_order, page_size=10)
         w.signals.finished.connect(self._update_model_table_append)
@@ -1381,9 +1403,9 @@ class MainWindow(QMainWindow):
         
         # 检查是否还有更多结果
         if not self.model_has_more:
-            self.model_search_status.setText("到底了...")
+            self.model_search_status.setText(tr("到底了..."))
         else:
-            self.model_search_status.setText(f"已加载 {current_count} 个GGUF模型，向下滚动加载更多...")
+            self.model_search_status.setText(tr_format("已加载 {} 个GGUF模型，向下滚动加载更多...", current_count))
     
     def _update_model_table_append(self, result):
         """追加模型表格"""
@@ -1417,9 +1439,9 @@ class MainWindow(QMainWindow):
         # 检查是否还有更多结果
         if not self.model_has_more or (added_count == 0 and len(models) == 0):
             self.model_has_more = False
-            self.model_search_status.setText("到底了...")
+            self.model_search_status.setText(tr("到底了..."))
         else:
-            self.model_search_status.setText(f"已加载 {current_count} 个GGUF模型，向下滚动加载更多...")
+            self.model_search_status.setText(tr_format("已加载 {} 个GGUF模型，向下滚动加载更多...", current_count))
 
     def _on_model_selected(self):
         """当选择模型时，列出该模型的GGUF文件"""
@@ -1431,7 +1453,7 @@ class MainWindow(QMainWindow):
         mid = self.model_table.item(row, 0).text()
         
         self.gguf_table.setRowCount(1)
-        self.gguf_table.setItem(0, 0, QTableWidgetItem("加载中..."))
+        self.gguf_table.setItem(0, 0, QTableWidgetItem(tr("加载中...")))
         self.gguf_table.setItem(0, 1, QTableWidgetItem(""))
         
         w = GGUFFetchWorker(mid)
@@ -1443,9 +1465,9 @@ class MainWindow(QMainWindow):
         self.gguf_table.setRowCount(0)
         if not files:
             self.gguf_table.setRowCount(1)
-            self.gguf_table.setItem(0, 0, QTableWidgetItem("该模型没有GGUF文件"))
+            self.gguf_table.setItem(0, 0, QTableWidgetItem(tr("该模型没有GGUF文件")))
             self.gguf_table.setItem(0, 1, QTableWidgetItem(""))
-            self.gguf_status.setText("共 0 个文件")
+            self.gguf_status.setText(tr("共 0 个文件"))
             return
         for f in files:
             name = f.get("name", "")
@@ -1456,12 +1478,12 @@ class MainWindow(QMainWindow):
             self.gguf_table.setItem(row, 0, QTableWidgetItem(name))
             self.gguf_table.setItem(row, 1, QTableWidgetItem(f"{size_mb:.1f} MB"))
 
-        self.gguf_status.setText(f"共 {len(files)} 个GGUF文件")
+        self.gguf_status.setText(tr_format("共 {} 个GGUF文件", len(files)))
 
     def _dl_model(self):
         selected_rows = self.model_table.selectedItems()
         if not selected_rows:
-            QMessageBox.warning(self, "提示", "请选择模型")
+            QMessageBox.warning(self, tr("提示"), tr("请选择模型"))
             return
         row = selected_rows[0].row()
         mid = self.model_table.item(row, 0).text()
@@ -1472,16 +1494,16 @@ class MainWindow(QMainWindow):
         for r in selected_gguf_rows:
             for i in range(r.topRow(), r.bottomRow() + 1):
                 name_item = self.gguf_table.item(i, 0)
-                if name_item and name_item.text() != "该模型没有GGUF文件":
+                if name_item and name_item.text() != tr("该模型没有GGUF文件"):
                     files_to_download.append(name_item.text())
         
         if not files_to_download:
-            QMessageBox.warning(self, "提示", "请至少选择一个GGUF文件")
+            QMessageBox.warning(self, tr("提示"), tr("请至少选择一个GGUF文件"))
             return
         
         tgt = self.model_dir.text()
         if not tgt:
-            QMessageBox.warning(self, "提示", "请先设置模型目录")
+            QMessageBox.warning(self, tr("提示"), tr("请先设置模型目录"))
             return
             
         self._log(f"[模型下载] {mid} -> {tgt}")
@@ -1489,7 +1511,7 @@ class MainWindow(QMainWindow):
 
         self.btn_cancel_dl.setEnabled(True)
         self.btn_dl_model.setEnabled(False)
-        self.statusBar().showMessage("准备下载模型...")
+        self.statusBar().showMessage(tr("准备下载模型..."))
 
         self._current_dl_worker = DownloadWorker(mid, tgt, "modelscope", files_to_download)
         self._current_dl_worker.signals.progress.connect(self._on_model_download_progress)
@@ -1518,7 +1540,7 @@ class MainWindow(QMainWindow):
         self.btn_cancel_dl.setEnabled(False)
         self.btn_dl_model.setEnabled(True)
         self._current_dl_worker = None
-        self.statusBar().showMessage("模型下载完成")
+        self.statusBar().showMessage(tr("模型下载完成"))
         self._log(f"[下载完成] {path}")
         self._refresh_local_models()
 
@@ -1527,7 +1549,7 @@ class MainWindow(QMainWindow):
         self.btn_cancel_dl.setEnabled(False)
         self.btn_dl_model.setEnabled(True)
         self._current_dl_worker = None
-        self.statusBar().showMessage("模型下载失败")
+        self.statusBar().showMessage(tr("模型下载失败"))
         self._log_error(f"[下载失败] {error}")
 
     def _on_model_download_cancelled(self):
@@ -1535,7 +1557,7 @@ class MainWindow(QMainWindow):
         self.btn_cancel_dl.setEnabled(False)
         self.btn_dl_model.setEnabled(True)
         self._current_dl_worker = None
-        self.statusBar().showMessage("模型下载已取消", 3000)
+        self.statusBar().showMessage(tr("模型下载已取消"), 3000)
         self._log("[下载] 已取消")
 
     # ── Tab 3/4: 服务器 ───────
@@ -1549,7 +1571,7 @@ class MainWindow(QMainWindow):
         exe = self.exe_ver.currentData() or ""
         model_text = self.srv_model.currentText()
         model = ""
-        if model_text and model_text != "(未选择)":
+        if model_text and model_text != tr("(未选择)"):
             d = self.model_dir.text()
             if d:
                 model = os.path.join(d, model_text.replace("/", os.sep)).replace("\\", "/")
@@ -1588,7 +1610,7 @@ class MainWindow(QMainWindow):
 
     def _get_draft_model_path(self):
         draft_text = self.spec_draft_model.currentText()
-        if not draft_text or draft_text == "(未选择)":
+        if not draft_text or draft_text == tr("(未选择)"):
             return None
         d = self.model_dir.text()
         if d:
@@ -1601,23 +1623,23 @@ class MainWindow(QMainWindow):
         args = build_server_args(cfg)
         self._log(f"[启动命令] {' '.join(args)}")
         self.btn_start.setEnabled(False)
-        self.srv_status.setText("状态: 正在启动...")
+        self.srv_status.setText(tr("状态: 正在启动..."))
         ok = self.server_mgr.start(cfg)
         if not ok:
             self.btn_start.setEnabled(True)
-            self.srv_status.setText("状态: 启动失败")
+            self.srv_status.setText(tr("状态: 启动失败"))
             self._log_error("[启动失败]")
 
     def _stop_server(self):
         self.btn_stop.setEnabled(False)
-        self.srv_status.setText("状态: 正在停止...")
+        self.srv_status.setText(tr("状态: 正在停止..."))
         self.server_mgr.stop()
 
     def _on_server_started(self, pid):
         self._log(f"[Server] 已启动, PID={pid}")
         self.btn_start.setEnabled(False)
         self.btn_stop.setEnabled(True)
-        self.srv_status.setText("状态: 运行中")
+        self.srv_status.setText(tr("状态: 运行中"))
 
     def _on_server_stopped(self):
         self._log("[Server] 已停止")
@@ -1629,9 +1651,9 @@ class MainWindow(QMainWindow):
         self.btn_start.setEnabled(not running)
         self.btn_stop.setEnabled(running)
         if running:
-            self.srv_status.setText("状态: 运行中")
+            self.srv_status.setText(tr("状态: 运行中"))
         else:
-            self.srv_status.setText("状态: 已停止")
+            self.srv_status.setText(tr("状态: 已停止"))
 
     # ── Tab 5: Windows 服务 ───────
 
@@ -1640,13 +1662,13 @@ class MainWindow(QMainWindow):
         cfg = self._get_server_config()
         name = self.svc_name.text().strip()
         if not name:
-            QMessageBox.warning(self, "提示", "请输入服务名称")
+            QMessageBox.warning(self, tr("提示"), tr("请输入服务名称"))
             return
         if not cfg["exe_path"] or not os.path.isfile(cfg["exe_path"]):
-            QMessageBox.warning(self, "提示", "llama-server.exe 不存在，请先下载版本")
+            QMessageBox.warning(self, tr("提示"), tr("llama-server.exe 不存在，请先下载版本"))
             return
         if not cfg["model"] or not os.path.isfile(cfg["model"]):
-            QMessageBox.warning(self, "提示", "模型文件不存在，请先下载模型")
+            QMessageBox.warning(self, tr("提示"), tr("模型文件不存在，请先下载模型"))
             return
         args = build_server_args(cfg)[1:]  # 去掉 exe 本身
         wdir = os.path.dirname(cfg["exe_path"])

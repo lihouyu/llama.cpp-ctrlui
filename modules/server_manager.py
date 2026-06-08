@@ -4,6 +4,7 @@ import os
 import subprocess
 import psutil
 from PyQt6.QtCore import QObject, pyqtSignal, QThread
+from modules.i18n import tr, tr_format
 
 
 def build_server_args(config: dict) -> list:
@@ -88,14 +89,14 @@ class ServerManager(QObject):
 
     def start(self, config: dict) -> bool:
         if self.is_running():
-            self.error.emit("llama-server 已在运行")
+            self.error.emit(tr("llama-server 已在运行"))
             return False
 
         args = build_server_args(config)
         exe  = args[0]
 
         if not os.path.isfile(exe):
-            self.error.emit(f"可执行文件不存在：{exe}")
+            self.error.emit(tr_format("可执行文件不存在：{}", exe))
             return False
 
         try:
@@ -114,7 +115,7 @@ class ServerManager(QObject):
             return True
 
         except Exception as e:
-            self.error.emit(f"启动失败：{e}")
+            self.error.emit(tr_format("启动失败：{}", e))
             return False
 
     def stop(self) -> bool:
@@ -138,7 +139,7 @@ class ServerManager(QObject):
             self.stopped.emit()
             return True
         except Exception as e:
-            self.error.emit(f"停止失败：{e}")
+            self.error.emit(tr_format("停止失败：{}", e))
             return False
 
     def is_running(self) -> bool:

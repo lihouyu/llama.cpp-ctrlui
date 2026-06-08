@@ -3,6 +3,7 @@
 import os
 import requests
 from PyQt6.QtCore import QObject, pyqtSignal, QRunnable
+from modules.i18n import tr, tr_format
 
 
 def search_modelscope(keyword: str, page_number=1, page_size=10, sort_by="id", order="desc") -> dict:
@@ -161,7 +162,7 @@ class DownloadWorker(QRunnable):
             os.makedirs(os.path.dirname(target_path), exist_ok=True)
             
             # 使用 requests 流式下载
-            self.signals.progress.emit(idx, total_files, f"正在下载 {filename} ({idx+1}/{total_files})")
+            self.signals.progress.emit(idx, total_files, f"{tr_format('正在下载 {}', filename)} ({idx+1}/{total_files})")
             
             try:
                 response = requests.get(url, stream=True, timeout=300)
@@ -186,7 +187,7 @@ class DownloadWorker(QRunnable):
                                 total_mb = total_size / (1024 * 1024)
                                 self.signals.progress.emit(
                                     percentage, 100,
-                                    f"正在下载 {filename} ({size_mb:.1f}/{total_mb:.1f} MB)"
+                                    f"{tr_format('正在下载 {}', filename)} ({size_mb:.1f}/{total_mb:.1f} MB)"
                                 )
                 
                 # 如果取消，删除未完成的文件
@@ -195,10 +196,10 @@ class DownloadWorker(QRunnable):
                 
             except Exception as e:
                 if not self._cancelled:
-                    self.signals.progress.emit(idx, total_files, f"下载失败 {filename}: {e}")
+                    self.signals.progress.emit(idx, total_files, f"{tr_format('下载失败 {}', filename)}: {e}")
         
         if not self._cancelled:
-            self.signals.progress.emit(100, 100, f"下载完成，共 {total_files} 个文件")
+            self.signals.progress.emit(100, 100, tr_format("下载完成，共 {} 个文件", total_files))
 
     def _download_huggingface(self):
         try:

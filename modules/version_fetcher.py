@@ -4,6 +4,7 @@ import json
 import urllib.request
 import urllib.error
 from PyQt6.QtCore import QObject, pyqtSignal, QRunnable
+from modules.i18n import tr, tr_format
 
 GITHUB_API = "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=30"
 
@@ -29,7 +30,7 @@ class VersionFetchWorker(QRunnable):
 
             releases = json.loads(body)
             if not isinstance(releases, list):
-                self.signals.error.emit("API 返回格式异常")
+                self.signals.error.emit(tr("API 返回格式异常"))
                 return
 
             result = []
@@ -53,11 +54,11 @@ class VersionFetchWorker(QRunnable):
             self.signals.finished.emit(result)
 
         except urllib.error.URLError as e:
-            self.signals.error.emit(f"网络请求失败: {e.reason}")
+            self.signals.error.emit(tr_format("网络请求失败: {}", e.reason))
         except json.JSONDecodeError:
-            self.signals.error.emit("JSON 解析失败，API 响应异常")
+            self.signals.error.emit(tr("JSON 解析失败，API 响应异常"))
         except Exception as e:
-            self.signals.error.emit(f"获取失败: {e}")
+            self.signals.error.emit(tr_format("获取失败: {}", e))
 
 
 def get_local_versions(install_dir: str) -> list:

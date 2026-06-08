@@ -10,6 +10,7 @@ DEFAULT_CONFIG = {
     "model_dir":            "",
     "last_version":         "",
     "last_model":           "",
+    "language":             "zh_CN",
     "server": {
         "host":       "127.0.0.1",
         "port":       8080,

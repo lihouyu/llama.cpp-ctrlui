@@ -47,6 +47,14 @@ def main():
     # 设置样式
     app.setStyle("Fusion")
 
+    # 初始化 i18n：从配置文件读取语言设置
+    from modules.config_manager import ConfigManager
+    from modules.i18n import set_language
+    cfg = ConfigManager()
+    cfg.load()
+    lang = cfg.get("language", "zh_CN")
+    set_language(lang)
+
     from modules.main_window import MainWindow
 
     win = MainWindow()
