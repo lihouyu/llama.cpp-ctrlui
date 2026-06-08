@@ -67,6 +67,15 @@ def build_server_args(config: dict) -> list:
     if config.get("spec_draft_cache_v"):
         args += ["--spec-draft-type-v", config["spec_draft_cache_v"]]
 
+    # 工具调用参数
+    if config.get("chat_template_file"):
+        args += ["--chat-template-file", config["chat_template_file"]]
+    jinja = config.get("jinja")
+    if jinja is True:
+        args += ["--jinja"]
+    elif jinja is False:
+        args += ["--no-jinja"]
+
     extra = (config.get("extra_args") or "").strip()
     if extra:
         args += extra.split()

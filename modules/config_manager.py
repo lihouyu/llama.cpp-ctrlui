@@ -24,6 +24,11 @@ DEFAULT_CONFIG = {
         "top_k":      40,
         "repeat_penalty": 1.1,
         "extra_args": "",
+        "tool_calling": {
+            "enable":              False,
+            "chat_template_file":  "",
+            "jinja":              True,
+        },
     },
     "service": {
         "enabled":   False,

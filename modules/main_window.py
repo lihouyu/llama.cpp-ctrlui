@@ -587,6 +587,32 @@ class MainWindow(QMainWindow):
         spec_cache_v_row.addWidget(self.spec_draft_cache_v_type, 1)
         sp_l.addRow(tr("Draft V 缓存 (--spec-draft-type-v):"), spec_cache_v_row)
         srv_tabs.addTab(sp, tr("Spec 参数"))
+        # ── 子页3: 工具调用 ──
+        tp = QWidget()
+        tp_l = QFormLayout(tp)
+        # 工具调用总开关
+        self.tool_enable = QCheckBox(tr("启用工具调用"))
+        self.tool_enable.setChecked(False)
+        tp_l.addRow(self.tool_enable)
+        # Chat 模板文件
+        tool_chat_row = QHBoxLayout()
+        self.tool_chat_template_file = QLineEdit()
+        self.tool_chat_template_file.setPlaceholderText(tr("选择 jinja 模板文件..."))
+        tool_chat_row.addWidget(self.tool_chat_template_file, 1)
+        b_tool_chat = QPushButton(tr("浏览..."))
+        b_tool_chat.clicked.connect(lambda checked=False: self._browse_tool_chat_template())
+        tool_chat_row.addWidget(b_tool_chat)
+        tp_l.addRow(tr("Chat 模板文件 (--chat-template-file):"), tool_chat_row)
+        # Jinja
+        self.tool_jinja = QCheckBox(tr("启用"))
+        self.tool_jinja.setChecked(True)
+        tp_l.addRow(tr("Jinja 模板 (--jinja):"), self.tool_jinja)
+        srv_tabs.addTab(tp, tr("工具调用"))
+        # 工具调用总开关控制所有子控件
+        self.tool_enable.toggled.connect(self._on_tool_enable_toggled)
+        # 初始禁用所有工具调用子控件
+        for w in [self.tool_chat_template_file, self.tool_jinja]:
+            w.setEnabled(False)
         # Spec 总开关控制所有子控件启用/禁用
         self.spec_enable.toggled.connect(self._on_spec_enable_toggled)
         # 初始禁用所有 Spec 子控件
@@ -788,6 +814,9 @@ class MainWindow(QMainWindow):
                   self.spec_draft_n_max, self.spec_draft_n_min,
                   self.spec_draft_cache_k_enable, self.spec_draft_cache_k_type,
                   self.spec_draft_cache_v_enable, self.spec_draft_cache_v_type,
+                  self.tool_enable,
+                  self.tool_chat_template_file,
+                  self.tool_jinja,
                   self.extra]:
             if isinstance(w, (QSpinBox, QDoubleSpinBox, QSlider)):
                 w.valueChanged.connect(self._update_cmd_preview)
@@ -797,6 +826,8 @@ class MainWindow(QMainWindow):
                 w.textChanged.connect(self._update_cmd_preview)
             elif isinstance(w, QCheckBox):
                 w.stateChanged.connect(self._update_cmd_preview)
+            elif isinstance(w, QPlainTextEdit):
+                w.textChanged.connect(self._update_cmd_preview)
 
     # ═══════════ 配置同步 ═══════════
 
@@ -864,6 +895,11 @@ class MainWindow(QMainWindow):
         idx = self.spec_draft_cache_v_type.findText(draft_cache_v)
         if idx >= 0:
             self.spec_draft_cache_v_type.setCurrentIndex(idx)
+        # 工具调用参数
+        tool = s.get("tool_calling", {})
+        self.tool_enable.setChecked(tool.get("enable", False))
+        self.tool_chat_template_file.setText(tool.get("chat_template_file", ""))
+        self.tool_jinja.setChecked(tool.get("jinja", True))
         # 统一使用正斜杠
         last_model = c.get("last_model", "")
         if last_model:
@@ -926,6 +962,10 @@ class MainWindow(QMainWindow):
         self.cfg.set("server.spec.draft_cache_k_type", self.spec_draft_cache_k_type.currentText())
         self.cfg.set("server.spec.draft_cache_v_enable", self.spec_draft_cache_v_enable.isChecked())
         self.cfg.set("server.spec.draft_cache_v_type", self.spec_draft_cache_v_type.currentText())
+        # 工具调用参数
+        self.cfg.set("server.tool_calling.enable", self.tool_enable.isChecked())
+        self.cfg.set("server.tool_calling.chat_template_file", self.tool_chat_template_file.text().strip())
+        self.cfg.set("server.tool_calling.jinja", self.tool_jinja.isChecked())
         self.cfg.set("service.name", self.svc_name.text())
         self.cfg.save()
 
@@ -1087,6 +1127,11 @@ class MainWindow(QMainWindow):
             self.spec_draft_cache_v_type.setEnabled(self.spec_draft_cache_v_enable.isChecked())
         self._update_cmd_preview()
 
+    def _on_tool_enable_toggled(self, checked):
+        for w in [self.tool_chat_template_file, self.tool_jinja]:
+            w.setEnabled(checked)
+        self._update_cmd_preview()
+
     def _on_spec_draft_ngl_all_toggled(self, checked):
         self.spec_draft_ngl.setEnabled(not checked)
         if checked:
@@ -1227,6 +1272,16 @@ class MainWindow(QMainWindow):
                 self.model_dir.setText(d)
                 self._refresh_local_models()
             self._save_config_from_ui()
+
+    def _browse_tool_chat_template(self):
+        """选择工具调用的 chat template 文件"""
+        f, _ = QFileDialog.getOpenFileName(
+            self, tr("选择 Chat 模板文件"), "",
+            "Jinja Templates (*.jinja *.j2 *.tmpl);;All Files (*)"
+        )
+        if f:
+            self.tool_chat_template_file.setText(f)
+            self._update_cmd_preview()
 
     # ── Tab 1: 版本管理 ───────
 
@@ -1674,6 +1729,10 @@ class MainWindow(QMainWindow):
             "spec_draft_n_min":   (self.spec_draft_n_min.value() if self.spec_draft_n_min.value() > 0 else None) if self.spec_enable.isChecked() else None,
             "spec_draft_cache_k": (self.spec_draft_cache_k_type.currentText() or None) if (self.spec_enable.isChecked() and self.spec_draft_cache_k_enable.isChecked()) else None,
             "spec_draft_cache_v": (self.spec_draft_cache_v_type.currentText() or None) if (self.spec_enable.isChecked() and self.spec_draft_cache_v_enable.isChecked()) else None,
+            # 工具调用参数（总开关未启用时全部为 None）
+            "tool_calling_enable":       self.tool_enable.isChecked(),
+            "chat_template_file":        (self.tool_chat_template_file.text().strip() or None) if self.tool_enable.isChecked() else None,
+            "jinja":                     (True if self.tool_jinja.isChecked() else False) if self.tool_enable.isChecked() else None,
         }
 
     def _get_draft_model_path(self):
