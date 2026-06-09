@@ -30,6 +30,7 @@ from modules.service_manager import ServiceManager
 from modules.linux_service_manager import LinuxServiceManager
 from modules.config_manager import ConfigManager
 from modules.i18n import tr, tr_format
+from modules.theme_manager import get_theme_names, apply_theme
 
 
 # ─────────────────────────────────────────────
@@ -771,6 +772,31 @@ class MainWindow(QMainWindow):
 
         pref_layout.addSpacing(20)
 
+        # 主题选择
+        theme_label = QLabel(tr("界面主题"))
+        theme_label.setStyleSheet("font-size: 14px; font-weight: bold;")
+        pref_layout.addWidget(theme_label)
+
+        theme_row = QHBoxLayout()
+        theme_row.addWidget(QLabel(tr("主题:") + " "))
+        self.theme_combo = QComboBox()
+        self.theme_combo.setMinimumWidth(150)
+        for theme_id, theme_name in get_theme_names().items():
+            self.theme_combo.addItem(theme_name, theme_id)
+        current_theme = self.cfg.get("theme", "default")
+        idx = self.theme_combo.findData(current_theme)
+        if idx >= 0:
+            self.theme_combo.setCurrentIndex(idx)
+        self.theme_combo.currentIndexChanged.connect(self._on_theme_changed)
+        theme_row.addWidget(self.theme_combo, 1)
+        pref_layout.addLayout(theme_row)
+
+        theme_hint = QLabel(tr("主题切换立即生效。"))
+        theme_hint.setStyleSheet("color: #888; font-size: 12px;")
+        pref_layout.addWidget(theme_hint)
+
+        pref_layout.addSpacing(20)
+
         # 作者信息
         author_label = QLabel(tr("作者信息"))
         author_label.setStyleSheet("font-size: 14px; font-weight: bold;")
@@ -844,6 +870,16 @@ class MainWindow(QMainWindow):
             self.cfg.set("language", lang_code)
             self.cfg.save()
             QMessageBox.information(self, tr("提示"), tr("语言将在重启后生效。"))
+
+    def _on_theme_changed(self, index):
+        theme_id = self.theme_combo.currentData()
+        if theme_id:
+            self.cfg.set("theme", theme_id)
+            self.cfg.save()
+            from PyQt6.QtWidgets import QApplication
+            app = QApplication.instance()
+            if app:
+                apply_theme(app, theme_id)
 
     # ═══════════ 信号连接 ═══════════
 

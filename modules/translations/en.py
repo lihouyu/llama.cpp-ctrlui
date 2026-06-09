@@ -143,6 +143,7 @@ TRANSLATIONS = {
     "已停止": "Stopped",
     "未安装": "Not Installed",
     "已安装": "Installed",
+    "已安装 (v{})": "Installed (v{})",
     "NSSM 未下载（点击「安装服务」自动下载）": "NSSM not downloaded (click 'Install Service' to auto-download)",
     "安装服务": "Install Service",
     "卸载服务": "Uninstall Service",
@@ -215,4 +216,12 @@ TRANSLATIONS = {
     "保留所有权利。": "All rights reserved.",
     "llama.cpp Control UI": "llama.cpp Control UI",
     "一个简单的 llama.cpp 服务器管理工具": "A simple llama.cpp server management tool",
+
+    # ── Themes ──
+    "界面主题": "Interface Theme",
+    "主题:": "Theme:",
+    "主题切换立即生效。": "Theme changes take effect immediately.",
+    "默认（浅色）": "Default (Light)",
+    "暖色调": "Warm Tone",
+    "Cyber 深色": "Cyber Dark",
 }

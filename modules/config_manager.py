@@ -11,6 +11,7 @@ DEFAULT_CONFIG = {
     "last_version":         "",
     "last_model":           "",
     "language":             "zh_CN",
+    "theme":                "default",
     "server": {
         "host":       "127.0.0.1",
         "port":       8080,
