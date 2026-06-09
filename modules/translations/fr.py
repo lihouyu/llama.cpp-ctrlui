@@ -41,6 +41,7 @@ TRANSLATIONS = {
     "下载中 {}%": "Téléchargement {}%",
     "下载完成，正在解压...": "Téléchargement terminé, extraction en cours...",
     "下载解压完成": "Téléchargement et extraction terminés",
+    "解压失败，文件可能已损坏，请重新下载": "Échec de l'extraction, le fichier est peut-être corrompu. Veuillez re-télécharger.",
     "下载失败": "Échec du téléchargement",
     "下载已取消": "Téléchargement annulé",
 

@@ -14,13 +14,6 @@ if not defined VENV_DIR (
     set "VENV_DIR=.venv"
 )
 
-echo Checking dependencies...
-".\%VENV_DIR%\Scripts\python.exe" -c "import PyQt6" 2>nul
-if errorlevel 1 (
-    echo Installing dependencies, please wait...
-    ".\%VENV_DIR%\Scripts\pip.exe" install -q PyQt6 psutil requests
-)
-
 echo Starting llama.cpp Control UI...
 ".\%VENV_DIR%\Scripts\python.exe" main.py
 

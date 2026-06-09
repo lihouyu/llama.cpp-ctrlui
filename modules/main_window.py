@@ -7,6 +7,7 @@ import struct
 import shutil
 import time
 import zipfile
+import tarfile
 import urllib.request
 from pathlib import Path
 
@@ -68,6 +69,14 @@ class ReleaseDownloader(QThread):
                 if os.path.exists(self.target):
                     os.remove(self.target)
                 self.cancelled.emit()
+            elif total > 0 and downloaded < total:
+                # 下载不完整（连接中断或服务器提前关闭）
+                if os.path.exists(self.target):
+                    os.remove(self.target)
+                self.error.emit(
+                    f"下载不完整：已接收 {downloaded / (1024*1024):.1f} MB，"
+                    f"应为 {total / (1024*1024):.1f} MB"
+                )
             else:
                 self.finished.emit(self.target)
         except Exception as e:
@@ -806,6 +815,8 @@ class MainWindow(QMainWindow):
         self.service_mgr.log.connect(lambda m: self.statusBar().showMessage(m, 10000) if "下载中" in m else None)
         self.ver_list.itemSelectionChanged.connect(self._on_version_selected)
         self.model_table.itemSelectionChanged.connect(self._on_model_selected)
+        # 安装目录变更时刷新版本列表
+        self.install_dir.editingFinished.connect(self._refresh_local_versions)
         # 服务器设置变更时更新命令预览
         for w in [self.exe_ver, self.srv_model, self.srv_mmproj,
                   self.mmproj_offload, self.ngl_all,
@@ -1194,11 +1205,16 @@ class MainWindow(QMainWindow):
         cur_data = self.exe_ver.currentData()
         self.exe_ver.clear()
         if d and os.path.isdir(d):
+            # 平台相关的可执行文件名
+            if os.name == "nt":
+                exe_names = ("llama-server.exe",)
+            else:
+                exe_names = ("llama-server", "llama-server.exe")
             for ver_dir_name in sorted(os.listdir(d)):
                 vdir = os.path.join(d, ver_dir_name)
                 if os.path.isdir(vdir):
                     for f in os.listdir(vdir):
-                        if f.lower() == "llama-server.exe":
+                        if f.lower() in exe_names or f in exe_names:
                             full_path = os.path.join(vdir, f).replace("\\", "/")
                             self.exe_ver.addItem(ver_dir_name, full_path)
         if cur_data:
@@ -1454,9 +1470,27 @@ class MainWindow(QMainWindow):
             dir_name = tag
         inst = self.install_dir.text()
         ver_dir = os.path.join(inst, dir_name)
-        os.makedirs(ver_dir, exist_ok=True)
-        with zipfile.ZipFile(zip_path, "r") as zf:
-            zf.extractall(ver_dir)
+        try:
+            os.makedirs(ver_dir, exist_ok=True)
+            if zip_path.lower().endswith(".tar.gz"):
+                with tarfile.open(zip_path, "r:gz") as tf:
+                    tf.extractall(ver_dir)
+            else:
+                with zipfile.ZipFile(zip_path, "r") as zf:
+                    zf.extractall(ver_dir)
+        except (zipfile.BadZipFile, tarfile.TarError, OSError) as e:
+            self._log_error(f"[解压失败] 文件已损坏: {e}")
+            self.statusBar().showMessage(tr("解压失败，文件可能已损坏，请重新下载"), 8000)
+            self._safe_remove(zip_path, max_retries=3, delay=0.3)
+            # 清理可能创建的空目录
+            try:
+                if os.path.isdir(ver_dir) and not os.listdir(ver_dir):
+                    os.rmdir(ver_dir)
+            except OSError:
+                pass
+            return
+        # 展平：如果解压后只有一个子目录，将内容上移一层
+        self._flatten_single_subdir(ver_dir)
         self._log(f"[完成] 解压到 {ver_dir}")
         self.statusBar().showMessage(f"{tr('下载解压完成')}: {tag}", 5000)
         # 删除 zip：Windows 下可能被占用，重试几次
@@ -1474,6 +1508,39 @@ class MainWindow(QMainWindow):
             except (PermissionError, FileNotFoundError):
                 if i < max_retries - 1:
                     time.sleep(delay)
+
+    @staticmethod
+    def _flatten_single_subdir(target_dir: str):
+        """如果解压后只有一个顶层子目录，将该子目录重命名为目标目录（处理 tar.gz/zip 的多余包装目录）"""
+        # 沿着唯一的子目录链向下走，找到实际内容所在目录
+        chain = [target_dir]
+        while True:
+            try:
+                entries = os.listdir(chain[-1])
+            except OSError:
+                return
+            if len(entries) != 1:
+                break
+            single = os.path.join(chain[-1], entries[0])
+            if not os.path.isdir(single):
+                break
+            chain.append(single)
+
+        if len(chain) == 1:
+            return  # 没有包装目录，无需处理
+
+        # chain = [ver_dir, ver_dir/a, ver_dir/a/b, ...]
+        # 将最深处的目录重命名为 target_dir
+        rel_deepest = chain[-1][len(target_dir):]  # e.g. "/a/b/c"
+        tmp = target_dir + ".tmp"
+        os.rename(target_dir, tmp)
+        deepest = tmp + rel_deepest  # 重命名后路径已变，重新计算
+        try:
+            os.rename(deepest, target_dir)
+        except OSError:
+            os.rename(tmp, target_dir)  # 回滚
+            raise
+        shutil.rmtree(tmp, ignore_errors=True)
 
     def _delete_ver(self):
         ver = self.local_ver.currentText()

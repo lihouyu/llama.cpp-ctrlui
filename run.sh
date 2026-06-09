@@ -16,11 +16,8 @@ else
     python3 -m venv "$VENV_DIR"
 fi
 
-# 激活虚拟环境并安装依赖
+# 激活虚拟环境
 source "$VENV_DIR/Scripts/activate" 2>/dev/null || source "$VENV_DIR/bin/activate"
-
-echo "安装依赖..."
-pip install -q PyQt6 psutil requests
 
 echo ""
 echo "====================================="
