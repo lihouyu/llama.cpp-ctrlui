@@ -4,6 +4,7 @@
 TRANSLATIONS = {
     # ── 通用 ──
     "就绪": "就绪",
+    "未知": "未知",
     "浏览...": "浏览...",
     "选择目录": "选择目录",
     "(未选择)": "(未选择)",
@@ -131,11 +132,17 @@ TRANSLATIONS = {
 
     # ── Tab 5: Windows 服务 ──
     "Windows 服务": "Windows 服务",
+    "Linux 服务": "Linux 服务",
+    "用户级 (systemctl --user)": "用户级 (systemctl --user)",
+    "systemd 不可用": "systemd 不可用",
     "服务名称:": "服务名称:",
+    "服务安装:": "服务安装:",
+    "运行状态:": "运行状态:",
     "状态: 未知": "状态: 未知",
     "运行中": "运行中",
     "已停止": "已停止",
     "未安装": "未安装",
+    "已安装": "已安装",
     "NSSM 未下载（点击「安装服务」自动下载）": "NSSM 未下载（点击「安装服务」自动下载）",
     "安装服务": "安装服务",
     "卸载服务": "卸载服务",
@@ -145,13 +152,25 @@ TRANSLATIONS = {
     "llama-server.exe 不存在，请先下载版本": "llama-server.exe 不存在，请先下载版本",
     "模型文件不存在，请先下载模型": "模型文件不存在，请先下载模型",
 
-    # ── Server Manager ──
+    # ── Service Manager ──
     "llama-server 已在运行": "llama-server 已在运行",
     "可执行文件不存在：{}": "可执行文件不存在：{}",
     "启动失败：{}": "启动失败：{}",
     "停止失败：{}": "停止失败：{}",
+    "llama-server 不存在：{}": "llama-server 不存在：{}",
 
-    # ── Service Manager ──
+    # ── Linux Service Manager ──
+    "[systemd] 服务已安装: {} ({})": "[systemd] 服务已安装: {} ({})",
+    "[systemd] 服务已卸载: {}": "[systemd] 服务已卸载: {}",
+    "[systemd] 服务已启动: {}": "[systemd] 服务已启动: {}",
+    "[systemd] 服务已停止: {}": "[systemd] 服务已停止: {}",
+    "daemon-reload 失败：{}": "daemon-reload 失败：{}",
+    "启用失败：{}": "启用失败：{}",
+    "用户级": "用户级",
+    "系统级": "系统级",
+    "权限不足，已取消": "权限不足，已取消",
+
+    # ── Service Manager Windows ──
     "[NSSM] 未找到 NSSM，正在自动下载...": "[NSSM] 未找到 NSSM，正在自动下载...",
     "NSSM 下载失败（HTTP {}）。\n请手动下载 NSSM 放到 tools/nssm.exe，或稍后重试。\n下载页: https://nssm.cc/download": "NSSM 下载失败（HTTP {}）。\n请手动下载 NSSM 放到 tools/nssm.exe，或稍后重试。\n下载页: https://nssm.cc/download",
     "NSSM 准备失败: {}": "NSSM 准备失败: {}",

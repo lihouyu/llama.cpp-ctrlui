@@ -27,6 +27,7 @@ from modules.version_fetcher import VersionFetchWorker, get_local_versions
 from modules.model_downloader import DownloadWorker, search_modelscope, list_gguf_files
 from modules.server_manager import ServerManager, build_server_args
 from modules.service_manager import ServiceManager
+from modules.linux_service_manager import LinuxServiceManager
 from modules.config_manager import ConfigManager
 from modules.i18n import tr, tr_format
 
@@ -213,6 +214,7 @@ class MainWindow(QMainWindow):
         self.cfg.load()
         self.server_mgr  = ServerManager(self)
         self.service_mgr = ServiceManager(self)
+        self.linux_svc_mgr = LinuxServiceManager(self)
         self.thread_pool = QThreadPool()
 
         self._setup_ui()
@@ -222,8 +224,9 @@ class MainWindow(QMainWindow):
         self._update_cmd_preview()
         self._sync_server_btn_state()
         self._timer = QTimer(self)
-        self._timer.timeout.connect(self._refresh_service_status)
         self._timer.timeout.connect(self._sync_server_btn_state)
+        self._timer.timeout.connect(self._refresh_service_status)
+        self._timer.timeout.connect(self._refresh_linux_service_status)
         self._timer.start(3000)
 
     # ═══════════ UI 构建 ═══════════
@@ -697,7 +700,46 @@ class MainWindow(QMainWindow):
         h7.addWidget(b_str)
         h7.addWidget(b_stp)
         sv_form.addRow(h7)
-        tabs.addTab(tsv, tr("Windows 服务"))
+        idx = tabs.addTab(tsv, tr("Windows 服务"))
+        if os.name != "nt":
+            tabs.setTabVisible(idx, False)
+
+        # ── Tab 5b: Linux systemd 服务 ──────────
+        tsvl = QWidget()
+        svl_form = QFormLayout(tsvl)
+
+        self.lsvc_name = QLineEdit("llama-cpp-server")
+        svl_form.addRow(tr("服务名称:"), self.lsvc_name)
+
+        self.lsvc_install_label = QLabel(tr("未知"))
+        svl_form.addRow(tr("服务安装:"), self.lsvc_install_label)
+
+        # 用户级 / 系统级
+        self.lsvc_level_user = QCheckBox(tr("用户级 (systemctl --user)"))
+        self.lsvc_level_user.setChecked(True)
+        self.lsvc_level_user.toggled.connect(self._update_cmd_preview)
+        svl_form.addRow(self.lsvc_level_user)
+
+        self.lsvc_status_label = QLabel(tr("未知"))
+        svl_form.addRow(tr("运行状态:"), self.lsvc_status_label)
+
+        h7l = QHBoxLayout()
+        b_ins_l = QPushButton(tr("安装服务"))
+        b_ins_l.clicked.connect(self._svc_linux_install)
+        b_un_l = QPushButton(tr("卸载服务"))
+        b_un_l.clicked.connect(self._svc_linux_uninstall)
+        b_str_l = QPushButton(tr("启动服务"))
+        b_str_l.clicked.connect(self._svc_linux_start)
+        b_stp_l = QPushButton(tr("停止服务"))
+        b_stp_l.clicked.connect(self._svc_linux_stop)
+        h7l.addWidget(b_ins_l)
+        h7l.addWidget(b_un_l)
+        h7l.addWidget(b_str_l)
+        h7l.addWidget(b_stp_l)
+        svl_form.addRow(h7l)
+        idx_l = tabs.addTab(tsvl, tr("Linux 服务"))
+        if os.name == "nt":
+            tabs.setTabVisible(idx_l, False)
 
         # ── Tab 6: 首选项 ────────────────────
         tpref = QWidget()
@@ -813,6 +855,9 @@ class MainWindow(QMainWindow):
         self.service_mgr.error.connect(self._log_error)
         self.service_mgr.log.connect(self._log)
         self.service_mgr.log.connect(lambda m: self.statusBar().showMessage(m, 10000) if "下载中" in m else None)
+        self.linux_svc_mgr.error.connect(self._log_error)
+        self.linux_svc_mgr.log.connect(self._log)
+        self.linux_svc_mgr.log.connect(lambda m: self.statusBar().showMessage(m, 10000) if "下载中" in m else None)
         self.ver_list.itemSelectionChanged.connect(self._on_version_selected)
         self.model_table.itemSelectionChanged.connect(self._on_model_selected)
         # 安装目录变更时刷新版本列表
@@ -1912,6 +1957,74 @@ class MainWindow(QMainWindow):
         if not name:
             return
         self.service_mgr.stop(name)
+
+    # ── Linux systemd 服务 ───────
+
+    def _svc_linux_install(self):
+        self._save_config_from_ui()
+        cfg = self._get_server_config()
+        name = self.lsvc_name.text().strip()
+        if not name:
+            QMessageBox.warning(self, tr("提示"), tr("请输入服务名称"))
+            return
+        if not cfg["exe_path"] or not os.path.isfile(cfg["exe_path"]):
+            QMessageBox.warning(self, tr("提示"), tr("llama-server.exe 不存在，请先下载版本"))
+            return
+        if not cfg["model"] or not os.path.isfile(cfg["model"]):
+            QMessageBox.warning(self, tr("提示"), tr("模型文件不存在，请先下载模型"))
+            return
+        args = build_server_args(cfg)[1:]
+        wdir = os.path.dirname(cfg["exe_path"])
+        user_level = self.lsvc_level_user.isChecked()
+        self.linux_svc_mgr.install(name, cfg["exe_path"], args, wdir, user_level)
+
+    def _svc_linux_uninstall(self):
+        name = self.lsvc_name.text().strip()
+        if not name:
+            return
+        user_level = self.lsvc_level_user.isChecked()
+        self.linux_svc_mgr.uninstall(name, user_level)
+
+    def _svc_linux_start(self):
+        name = self.lsvc_name.text().strip()
+        if not name:
+            return
+        user_level = self.lsvc_level_user.isChecked()
+        self.linux_svc_mgr.start(name, user_level)
+
+    def _svc_linux_stop(self):
+        name = self.lsvc_name.text().strip()
+        if not name:
+            return
+        user_level = self.lsvc_level_user.isChecked()
+        self.linux_svc_mgr.stop(name, user_level)
+
+    def _refresh_linux_service_status(self):
+        name = self.lsvc_name.text().strip()
+        if not name:
+            self.lsvc_install_label.setText(tr("未知"))
+            self.lsvc_status_label.setText(tr("未知"))
+            return
+        user_level = self.lsvc_level_user.isChecked()
+        st = self.linux_svc_mgr.status(name, user_level)
+
+        if st in ("SERVICE_RUNNING", "SERVICE_STOPPED"):
+            self.lsvc_install_label.setText(tr("已安装"))
+        elif st == "NOT_INSTALLED":
+            self.lsvc_install_label.setText(tr("未安装"))
+        else:
+            self.lsvc_install_label.setText(tr("未知"))
+
+        if st == "SERVICE_RUNNING":
+            self.lsvc_status_label.setText(tr("运行中"))
+        elif st == "SERVICE_STOPPED":
+            self.lsvc_status_label.setText(tr("已停止"))
+        elif st == "NOT_INSTALLED":
+            self.lsvc_status_label.setText(tr("未安装"))
+        elif st == "SYSTEMD_NOT_FOUND":
+            self.lsvc_status_label.setText(tr("systemd 不可用"))
+        else:
+            self.lsvc_status_label.setText(st)
 
     # ═══════════ 日志 ═══════════
 

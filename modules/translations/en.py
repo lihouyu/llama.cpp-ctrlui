@@ -4,6 +4,7 @@
 TRANSLATIONS = {
     # ── General ──
     "就绪": "Ready",
+    "未知": "Unknown",
     "浏览...": "Browse...",
     "选择目录": "Select Directory",
     "(未选择)": "(None)",
@@ -131,11 +132,17 @@ TRANSLATIONS = {
 
     # ── Tab 5: Windows Service ──
     "Windows 服务": "Windows Service",
+    "Linux 服务": "Linux Service",
+    "用户级 (systemctl --user)": "User-level (systemctl --user)",
+    "systemd 不可用": "systemd not available",
     "服务名称:": "Service Name:",
+    "服务安装:": "Installed:",
+    "运行状态:": "Status:",
     "状态: 未知": "Status: Unknown",
     "运行中": "Running",
     "已停止": "Stopped",
     "未安装": "Not Installed",
+    "已安装": "Installed",
     "NSSM 未下载（点击「安装服务」自动下载）": "NSSM not downloaded (click 'Install Service' to auto-download)",
     "安装服务": "Install Service",
     "卸载服务": "Uninstall Service",
@@ -150,6 +157,18 @@ TRANSLATIONS = {
     "可执行文件不存在：{}": "Executable does not exist: {}",
     "启动失败：{}": "Start failed: {}",
     "停止失败：{}": "Stop failed: {}",
+    "llama-server 不存在：{}": "llama-server does not exist: {}",
+
+    # ── Linux Service Manager ──
+    "[systemd] 服务已安装: {} ({})": "[systemd] Service installed: {} ({})",
+    "[systemd] 服务已卸载: {}": "[systemd] Service uninstalled: {}",
+    "[systemd] 服务已启动: {}": "[systemd] Service started: {}",
+    "[systemd] 服务已停止: {}": "[systemd] Service stopped: {}",
+    "daemon-reload 失败：{}": "daemon-reload failed: {}",
+    "启用失败：{}": "Enable failed: {}",
+    "用户级": "user",
+    "系统级": "system",
+    "权限不足，已取消": "Permission denied, cancelled",
 
     # ── Service Manager ──
     "[NSSM] 未找到 NSSM，正在自动下载...": "[NSSM] NSSM not found, auto-downloading...",

@@ -4,6 +4,7 @@
 TRANSLATIONS = {
     # ── Général ──
     "就绪": "Prêt",
+    "未知": "Inconnu",
     "浏览...": "Parcourir...",
     "选择目录": "Sélectionner un répertoire",
     "(未选择)": "(Aucun)",
@@ -131,11 +132,17 @@ TRANSLATIONS = {
 
     # ── Onglet 5 : Service Windows ──
     "Windows 服务": "Service Windows",
-    "服务名称:": "Nom du service :",
+    "Linux 服务": "Service Linux",
+    "用户级 (systemctl --user)": "Niveau utilisateur (systemctl --user)",
+    "systemd 不可用": "systemd indisponible",
+    "服务名称:": "Nom du service:",
+    "服务安装:": "Installé :",
+    "运行状态:": "Statut :",
     "状态: 未知": "Statut : Inconnu",
     "运行中": "En cours d'exécution",
     "已停止": "Arrêté",
     "未安装": "Non installé",
+    "已安装": "Installé",
     "NSSM 未下载（点击「安装服务」自动下载）": "NSSM non téléchargé (cliquez sur « Installer le service » pour le télécharger automatiquement)",
     "安装服务": "Installer le service",
     "卸载服务": "Désinstaller le service",
@@ -150,6 +157,18 @@ TRANSLATIONS = {
     "可执行文件不存在：{}": "L'exécutable n'existe pas : {}",
     "启动失败：{}": "Échec du démarrage : {}",
     "停止失败：{}": "Échec de l'arrêt : {}",
+    "llama-server 不存在：{}": "llama-server n'existe pas : {}",
+
+    # ── Gestionnaire de service Linux ──
+    "[systemd] 服务已安装: {} ({})": "[systemd] Service installé : {} ({})",
+    "[systemd] 服务已卸载: {}": "[systemd] Service désinstallé : {}",
+    "[systemd] 服务已启动: {}": "[systemd] Service démarré : {}",
+    "[systemd] 服务已停止: {}": "[systemd] Service arrêté : {}",
+    "daemon-reload 失败：{}": "Échec de daemon-reload : {}",
+    "启用失败：{}": "Échec de l'activation : {}",
+    "用户级": "utilisateur",
+    "系统级": "système",
+    "权限不足，已取消": "Permission refusée, annulé",
 
     # ── Gestionnaire de service ──
     "[NSSM] 未找到 NSSM，正在自动下载...": "[NSSM] NSSM introuvable, téléchargement automatique...",
