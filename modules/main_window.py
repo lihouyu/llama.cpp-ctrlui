@@ -660,15 +660,19 @@ class MainWindow(QMainWindow):
 
         # ── Tab 5: Windows 服务 ────────────────
         tsv = QWidget()
-        sv = QVBoxLayout(tsv)
-        h6 = QHBoxLayout()
-        h6.addWidget(QLabel(tr("服务名称:")))
-        self.svc_name = QLineEdit("llama-cpp-server")
-        h6.addWidget(self.svc_name, 1)
-        sv.addLayout(h6)
+        sv_form = QFormLayout(tsv)
 
-        self.svc_status = QLabel(tr("状态: 未知"))
-        sv.addWidget(self.svc_status)
+        self.svc_name = QLineEdit("llama-cpp-server")
+        sv_form.addRow(tr("服务名称:"), self.svc_name)
+
+        self.svc_nssm_label = QLabel(tr("未知"))
+        sv_form.addRow(tr("NSSM:"), self.svc_nssm_label)
+
+        self.svc_install_label = QLabel(tr("未知"))
+        sv_form.addRow(tr("服务安装:"), self.svc_install_label)
+
+        self.svc_running_label = QLabel(tr("未知"))
+        sv_form.addRow(tr("运行状态:"), self.svc_running_label)
 
         h7 = QHBoxLayout()
         b_ins = QPushButton(tr("安装服务"))
@@ -683,7 +687,7 @@ class MainWindow(QMainWindow):
         h7.addWidget(b_un)
         h7.addWidget(b_str)
         h7.addWidget(b_stp)
-        sv.addLayout(h7)
+        sv_form.addRow(h7)
         tabs.addTab(tsv, tr("Windows 服务"))
 
         # ── Tab 6: 首选项 ────────────────────
@@ -799,6 +803,7 @@ class MainWindow(QMainWindow):
         self.server_mgr.error.connect(self._log_error)
         self.service_mgr.error.connect(self._log_error)
         self.service_mgr.log.connect(self._log)
+        self.service_mgr.log.connect(lambda m: self.statusBar().showMessage(m, 10000) if "下载中" in m else None)
         self.ver_list.itemSelectionChanged.connect(self._on_version_selected)
         self.model_table.itemSelectionChanged.connect(self._on_model_selected)
         # 服务器设置变更时更新命令预览
@@ -1210,7 +1215,7 @@ class MainWindow(QMainWindow):
         try:
             import subprocess
             import re
-            result = subprocess.run([exe, "--help"], capture_output=True, text=True, timeout=10)
+            result = subprocess.run([exe, "--help"], capture_output=True, text=True, errors="replace", timeout=10)
             help_text = result.stdout + result.stderr
             cache_types = set()
             lines = help_text.splitlines()
@@ -1250,15 +1255,37 @@ class MainWindow(QMainWindow):
         name = self.svc_name.text().strip()
         if not name:
             return
+
+        # ── NSSM 可用性与版本 ──
+        nssm_ok = self.service_mgr.is_available()
+        if nssm_ok:
+            if not getattr(self, "_nssm_ver_cached", False):
+                self._nssm_ver = self.service_mgr.version() or "?"
+                self._nssm_ver_cached = True
+            self.svc_nssm_label.setText(tr_format("已安装 (v{})", self._nssm_ver))
+        else:
+            self._nssm_ver_cached = False
+            self.svc_nssm_label.setText(tr("未安装"))
+
+        # ── 服务状态 ──
         st = self.service_mgr.status(name)
-        mp = {
-            "SERVICE_RUNNING": tr("运行中"),
-            "SERVICE_STOPPED": tr("已停止"),
-            "NOT_INSTALLED":   tr("未安装"),
-            "NSSM_NOT_FOUND":  tr("NSSM 未下载（点击「安装服务」自动下载）"),
-        }
-        status_prefix = tr("状态: 未知").rsplit(":", 1)[0] + ": "
-        self.svc_status.setText(status_prefix + mp.get(st, st))
+
+        if st == "NSSM_NOT_FOUND":
+            self.svc_install_label.setText(tr("未知"))
+            self.svc_running_label.setText(tr("未知"))
+            return
+
+        if st == "NOT_INSTALLED":
+            self.svc_install_label.setText(tr("未安装"))
+            self.svc_running_label.setText(tr("-"))
+        else:
+            self.svc_install_label.setText(tr("已安装"))
+            if st == "SERVICE_RUNNING":
+                self.svc_running_label.setText(tr("运行中"))
+            elif st == "SERVICE_STOPPED":
+                self.svc_running_label.setText(tr("已停止"))
+            else:
+                self.svc_running_label.setText(st)
 
     # ═══════════ 事件处理 ═══════════
 

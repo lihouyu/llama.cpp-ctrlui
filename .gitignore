@@ -41,5 +41,6 @@ models/
 # Config (user-specific)
 config.json
 
-# Tools (binary archives)
-tools/*.zip
+# Tools (binary archives, NSSM, etc.)
+tools/*
+!tools/.gitkeep
