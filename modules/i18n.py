@@ -29,7 +29,7 @@ _TRANSLATIONS = {
 }
 
 # 当前语言
-_current_lang = "zh_CN"
+_current_lang = "en"
 
 
 def set_language(lang: str):

@@ -10,7 +10,7 @@ DEFAULT_CONFIG = {
     "model_dir":            "",
     "last_version":         "",
     "last_model":           "",
-    "language":             "zh_CN",
+    "language":             "en",
     "theme":                "default",
     "server": {
         "host":       "127.0.0.1",
