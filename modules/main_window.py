@@ -688,18 +688,18 @@ class MainWindow(QMainWindow):
         sv_form.addRow(tr("运行状态:"), self.svc_running_label)
 
         h7 = QHBoxLayout()
-        b_ins = QPushButton(tr("安装服务"))
-        b_ins.clicked.connect(self._svc_install)
-        b_un = QPushButton(tr("卸载服务"))
-        b_un.clicked.connect(self._svc_uninstall)
-        b_str = QPushButton(tr("启动服务"))
-        b_str.clicked.connect(self._svc_start)
-        b_stp = QPushButton(tr("停止服务"))
-        b_stp.clicked.connect(self._svc_stop)
-        h7.addWidget(b_ins)
-        h7.addWidget(b_un)
-        h7.addWidget(b_str)
-        h7.addWidget(b_stp)
+        self.svc_btn_install = QPushButton(tr("安装服务"))
+        self.svc_btn_install.clicked.connect(self._svc_install)
+        self.svc_btn_uninstall = QPushButton(tr("卸载服务"))
+        self.svc_btn_uninstall.clicked.connect(self._svc_uninstall)
+        self.svc_btn_start = QPushButton(tr("启动服务"))
+        self.svc_btn_start.clicked.connect(self._svc_start)
+        self.svc_btn_stop = QPushButton(tr("停止服务"))
+        self.svc_btn_stop.clicked.connect(self._svc_stop)
+        h7.addWidget(self.svc_btn_install)
+        h7.addWidget(self.svc_btn_uninstall)
+        h7.addWidget(self.svc_btn_start)
+        h7.addWidget(self.svc_btn_stop)
         sv_form.addRow(h7)
         idx = tabs.addTab(tsv, tr("Windows 服务"))
         if os.name != "nt":
@@ -725,18 +725,18 @@ class MainWindow(QMainWindow):
         svl_form.addRow(tr("运行状态:"), self.lsvc_status_label)
 
         h7l = QHBoxLayout()
-        b_ins_l = QPushButton(tr("安装服务"))
-        b_ins_l.clicked.connect(self._svc_linux_install)
-        b_un_l = QPushButton(tr("卸载服务"))
-        b_un_l.clicked.connect(self._svc_linux_uninstall)
-        b_str_l = QPushButton(tr("启动服务"))
-        b_str_l.clicked.connect(self._svc_linux_start)
-        b_stp_l = QPushButton(tr("停止服务"))
-        b_stp_l.clicked.connect(self._svc_linux_stop)
-        h7l.addWidget(b_ins_l)
-        h7l.addWidget(b_un_l)
-        h7l.addWidget(b_str_l)
-        h7l.addWidget(b_stp_l)
+        self.lsvc_btn_install = QPushButton(tr("安装服务"))
+        self.lsvc_btn_install.clicked.connect(self._svc_linux_install)
+        self.lsvc_btn_uninstall = QPushButton(tr("卸载服务"))
+        self.lsvc_btn_uninstall.clicked.connect(self._svc_linux_uninstall)
+        self.lsvc_btn_start = QPushButton(tr("启动服务"))
+        self.lsvc_btn_start.clicked.connect(self._svc_linux_start)
+        self.lsvc_btn_stop = QPushButton(tr("停止服务"))
+        self.lsvc_btn_stop.clicked.connect(self._svc_linux_stop)
+        h7l.addWidget(self.lsvc_btn_install)
+        h7l.addWidget(self.lsvc_btn_uninstall)
+        h7l.addWidget(self.lsvc_btn_start)
+        h7l.addWidget(self.lsvc_btn_stop)
         svl_form.addRow(h7l)
         idx_l = tabs.addTab(tsvl, tr("Linux 服务"))
         if os.name == "nt":
@@ -1370,19 +1370,24 @@ class MainWindow(QMainWindow):
         if st == "NSSM_NOT_FOUND":
             self.svc_install_label.setText(tr("未知"))
             self.svc_running_label.setText(tr("未知"))
+            self._set_svc_buttons("unknown")
             return
 
         if st == "NOT_INSTALLED":
             self.svc_install_label.setText(tr("未安装"))
             self.svc_running_label.setText(tr("-"))
+            self._set_svc_buttons("install")
         else:
             self.svc_install_label.setText(tr("已安装"))
             if st == "SERVICE_RUNNING":
                 self.svc_running_label.setText(tr("运行中"))
+                self._set_svc_buttons("running")
             elif st == "SERVICE_STOPPED":
                 self.svc_running_label.setText(tr("已停止"))
+                self._set_svc_buttons("stopped")
             else:
                 self.svc_running_label.setText(st)
+                self._set_svc_buttons("unknown")
 
     # ═══════════ 事件处理 ═══════════
 
@@ -1959,6 +1964,31 @@ class MainWindow(QMainWindow):
 
     # ── Tab 5: Windows 服务 ───────
 
+    def _set_svc_buttons(self, state: str):
+        """根据服务状态设置按钮启用/禁用"""
+        if state == "install":
+            # 未安装：只能安装
+            self.svc_btn_install.setEnabled(True)
+            self.svc_btn_uninstall.setEnabled(False)
+            self.svc_btn_start.setEnabled(False)
+            self.svc_btn_stop.setEnabled(False)
+        elif state == "running":
+            self.svc_btn_install.setEnabled(False)
+            self.svc_btn_uninstall.setEnabled(True)
+            self.svc_btn_start.setEnabled(False)
+            self.svc_btn_stop.setEnabled(True)
+        elif state == "stopped":
+            self.svc_btn_install.setEnabled(False)
+            self.svc_btn_uninstall.setEnabled(True)
+            self.svc_btn_start.setEnabled(True)
+            self.svc_btn_stop.setEnabled(False)
+        else:
+            # unknown / NSSM not found: 全部禁用
+            self.svc_btn_install.setEnabled(False)
+            self.svc_btn_uninstall.setEnabled(False)
+            self.svc_btn_start.setEnabled(False)
+            self.svc_btn_stop.setEnabled(False)
+
     def _svc_install(self):
         self._save_config_from_ui()
         cfg = self._get_server_config()
@@ -1995,6 +2025,29 @@ class MainWindow(QMainWindow):
         self.service_mgr.stop(name)
 
     # ── Linux systemd 服务 ───────
+
+    def _set_lsvc_buttons(self, state: str):
+        """根据服务状态设置 Linux 服务按钮启用/禁用"""
+        if state == "install":
+            self.lsvc_btn_install.setEnabled(True)
+            self.lsvc_btn_uninstall.setEnabled(False)
+            self.lsvc_btn_start.setEnabled(False)
+            self.lsvc_btn_stop.setEnabled(False)
+        elif state == "running":
+            self.lsvc_btn_install.setEnabled(False)
+            self.lsvc_btn_uninstall.setEnabled(True)
+            self.lsvc_btn_start.setEnabled(False)
+            self.lsvc_btn_stop.setEnabled(True)
+        elif state == "stopped":
+            self.lsvc_btn_install.setEnabled(False)
+            self.lsvc_btn_uninstall.setEnabled(True)
+            self.lsvc_btn_start.setEnabled(True)
+            self.lsvc_btn_stop.setEnabled(False)
+        else:
+            self.lsvc_btn_install.setEnabled(False)
+            self.lsvc_btn_uninstall.setEnabled(False)
+            self.lsvc_btn_start.setEnabled(False)
+            self.lsvc_btn_stop.setEnabled(False)
 
     def _svc_linux_install(self):
         self._save_config_from_ui()
@@ -2040,6 +2093,7 @@ class MainWindow(QMainWindow):
         if not name:
             self.lsvc_install_label.setText(tr("未知"))
             self.lsvc_status_label.setText(tr("未知"))
+            self._set_lsvc_buttons("unknown")
             return
         user_level = self.lsvc_level_user.isChecked()
         st = self.linux_svc_mgr.status(name, user_level)
@@ -2053,14 +2107,19 @@ class MainWindow(QMainWindow):
 
         if st == "SERVICE_RUNNING":
             self.lsvc_status_label.setText(tr("运行中"))
+            self._set_lsvc_buttons("running")
         elif st == "SERVICE_STOPPED":
             self.lsvc_status_label.setText(tr("已停止"))
+            self._set_lsvc_buttons("stopped")
         elif st == "NOT_INSTALLED":
             self.lsvc_status_label.setText(tr("未安装"))
+            self._set_lsvc_buttons("install")
         elif st == "SYSTEMD_NOT_FOUND":
             self.lsvc_status_label.setText(tr("systemd 不可用"))
+            self._set_lsvc_buttons("unknown")
         else:
             self.lsvc_status_label.setText(st)
+            self._set_lsvc_buttons("unknown")
 
     # ═══════════ 日志 ═══════════
 

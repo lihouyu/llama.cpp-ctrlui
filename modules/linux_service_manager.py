@@ -98,9 +98,10 @@ class LinuxServiceManager(QObject):
                 with open(unit_path, "w") as f:
                     f.write(unit_content)
             else:
-                # 系统级：通过 pkexec tee 写入（需要 root）
+                # 系统级：pkexec sh -c 合并 tee + daemon-reload，一次密码
                 result = subprocess.run(
-                    ["pkexec", "tee", unit_path],
+                    ["pkexec", "sh", "-c",
+                     f"cat > {unit_path} && systemctl daemon-reload"],
                     input=unit_content,
                     capture_output=True, text=True, timeout=30
                 )
@@ -109,16 +110,17 @@ class LinuxServiceManager(QObject):
                     self.error.emit(tr_format("服务安装失败：{}", err))
                     return False
 
-            # 重载 systemd 配置
-            cmd = self._systemctl(user_level)
-            result = subprocess.run(
-                cmd + ["daemon-reload"],
-                capture_output=True, timeout=30
-            )
-            if result.returncode != 0:
-                err = self._decode(result.stderr)
-                self.error.emit(tr_format("daemon-reload 失败：{}", err))
-                return False
+            # 重载 systemd 配置（用户级单独调用；系统级已在 pkexec 中完成）
+            if user_level:
+                cmd = self._systemctl(user_level)
+                result = subprocess.run(
+                    cmd + ["daemon-reload"],
+                    capture_output=True, timeout=30
+                )
+                if result.returncode != 0:
+                    err = self._decode(result.stderr)
+                    self.error.emit(tr_format("daemon-reload 失败：{}", err))
+                    return False
 
             level_text = tr("用户级") if user_level else tr("系统级")
             self.log.emit(tr_format("[systemd] 服务已安装: {} ({})", service_name, level_text))
@@ -134,23 +136,29 @@ class LinuxServiceManager(QObject):
         unit_path = self._unit_path(service_name, user_level)
 
         try:
-            # 先停止服务
-            self.stop(service_name, user_level)
-
-            if os.path.isfile(unit_path) or user_level is False:
-                if user_level:
+            if user_level:
+                # 用户级：stop + rm + daemon-reload 分步执行
+                self.stop(service_name, user_level)
+                if os.path.isfile(unit_path):
                     os.remove(unit_path)
-                else:
-                    subprocess.run(
-                        ["pkexec", "rm", "-f", unit_path],
-                        capture_output=True, timeout=10
-                    )
-
-            cmd = self._systemctl(user_level)
-            subprocess.run(
-                cmd + ["daemon-reload"],
-                capture_output=True, timeout=30
-            )
+                cmd = self._systemctl(user_level)
+                subprocess.run(
+                    cmd + ["daemon-reload"],
+                    capture_output=True, timeout=30
+                )
+            else:
+                # 系统级：合并 stop + rm + daemon-reload，一次 pkexec
+                result = subprocess.run(
+                    ["pkexec", "sh", "-c",
+                     f"systemctl stop {service_name}; "
+                     f"rm -f {unit_path}; "
+                     f"systemctl daemon-reload"],
+                    capture_output=True, timeout=30
+                )
+                if result.returncode != 0:
+                    err = self._decode(result.stderr).strip() or tr("权限不足，已取消")
+                    self.error.emit(tr_format("服务卸载失败：{}", err))
+                    return False
 
             self.log.emit(tr_format("[systemd] 服务已卸载: {}", service_name))
             self.removed.emit(service_name)
