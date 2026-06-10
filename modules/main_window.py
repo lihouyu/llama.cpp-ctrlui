@@ -1983,8 +1983,8 @@ class MainWindow(QMainWindow):
             self.svc_btn_start.setEnabled(True)
             self.svc_btn_stop.setEnabled(False)
         else:
-            # unknown / NSSM not found: 全部禁用
-            self.svc_btn_install.setEnabled(False)
+            # unknown / NSSM not found: 仅允许安装（点击安装会自动下载 NSSM）
+            self.svc_btn_install.setEnabled(True)
             self.svc_btn_uninstall.setEnabled(False)
             self.svc_btn_start.setEnabled(False)
             self.svc_btn_stop.setEnabled(False)
