@@ -96,7 +96,8 @@ pyinstaller --onefile --windowed --icon=app.ico main.py
 ```
 llama.cpp-ctrlui/
 ├── main.py                      # Application entry point
-├── app.ico                      # Application icon
+├── app.ico                      # Application icon (Windows)
+├── app.png                      # Application icon preview
 ├── requirements.txt             # Python dependencies
 ├── run.bat / run.sh             # Launch scripts
 ├── setup.bat / setup.sh         # First-time setup scripts
